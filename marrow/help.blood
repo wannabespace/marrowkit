@@ -57,6 +57,7 @@ const THAT_MAKE: Vec<str> = ["build", "release", "rollback", "pack", "seal", "no
 const THAT_SIGN: Vec<str> = ["build", "release", "rollback", "seal", "notarize", "package"]
 const THAT_ANSWER: Vec<str> = ["release", "rollback", "status", "ci", "doctor"]
 
+/// Those a person is told of: `--no-timestamp` is left out, which this repository signs with in its proofs, and the notary refuses.
 fn flags() -> Vec<Flag> {
     [
         Flag { name: "--template", value: "<name>", of: ["new"], does: "how its window is laid out: https://marrowkit.com/templates" },
@@ -76,7 +77,6 @@ fn flags() -> Vec<Flag> {
         Flag { name: "--identity", value: "<name>", of: THAT_SIGN, does: "who signs, of the Developer IDs in the keychain; else the only one there" },
         Flag { name: "--profile", value: "<name>", of: ["build", "release", "notarize", "package", "doctor"], does: "a keychain profile Apple is asked with, made once: xcrun notarytool store-credentials <name>" },
         Flag { name: "--keychain", value: "<path>", of: ["build", "release", "rollback", "seal", "notarize", "package", "doctor"], does: "the keychain that holds them, when not the login keychain" },
-        Flag { name: "--no-timestamp", of: THAT_SIGN, does: "sign without Apple's clock, with no network: the notary refuses it" },
         Flag { name: "--key", value: "<file>", of: ["build", "release", "rollback", "ci", "seal", "package"], does: "Linux and Windows: the key that signs, else MARROW_KEY, else the one marrow made here" },
         Flag { name: "--build-number", value: "<n>", of: THAT_MAKE, does: "else the count of commits" },
         Flag { name: "--channel", value: "<name>", of: THAT_MAKE, does: "the channel released to, else latest" },
