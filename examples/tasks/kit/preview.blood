@@ -226,9 +226,9 @@ pub fn text_preview<Msg>(
         ..flat_surface(t, live, false)
     })
     let room = std.f32.max(0.0, w - SHEET_X * 2.0 - HAIRLINE * 2.0)
-    let mono = ui.Font.sized(TEXT_SM, t.faces.mono)
+    let mono = ui.Font.sized(TEXT_CODE, t.faces.mono)
     let link = text_style(mut v, t, TEXT_SM, t.faces.text, if live { t.ink } else { t.muted })
-    let code = text_style(mut v, t, TEXT_SM, t.faces.mono, t.ink)
+    let code = text_style(mut v, t, TEXT_CODE, t.faces.mono, t.ink)
     let h_card = std.f32.min(h, preview_h(lines.len(), !more.is_empty()))
     v.col(key, ui.Box { w: .Fixed { pt: w }, h: .Fixed { pt: h } }) { mut v =>
         v.col("card", ui.Box { style: card, w: .Fill, h: .Fixed { pt: h_card } }) { mut v =>

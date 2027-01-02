@@ -725,8 +725,7 @@ pub fn runs_text(runs: Vec<TextSpan>) -> str {
 /// How long a fence says "Copied".
 priv const COPIED_MS: i64 = 1500
 
-/// The sizes only a reply has: its code, and its second heading.
-priv const CODE_PT: f32 = 12.5
+/// The size only a reply has: its second heading.
 priv const HEADING_2: f32 = 17.0
 
 /// The size and face of a heading of this level, and whether it is muted.
@@ -921,8 +920,8 @@ priv fn block_inks<Msg>(mut v: ui.View<Msg>, b: MarkdownBlock, i: u64, quoted: b
             markdown_inks(mut v, size, face, if quiet || quoted { t.muted } else { t.ink }, t)
         }
         .Table => markdown_inks(mut v, TEXT_LG, t.faces.digits, if i < b.aligns.len() { t.muted } else { t.ink }, t),
-        .Code => TextInks.plain_as(text_style(mut v, t, CODE_PT, t.faces.mono, t.ink), CODE_PT, t.faces.mono),
-        .Html => TextInks.plain_as(text_style(mut v, t, CODE_PT, t.faces.mono, t.muted), CODE_PT, t.faces.mono),
+        .Code => TextInks.plain_as(text_style(mut v, t, TEXT_CODE, t.faces.mono, t.ink), TEXT_CODE, t.faces.mono),
+        .Html => TextInks.plain_as(text_style(mut v, t, TEXT_CODE, t.faces.mono, t.muted), TEXT_CODE, t.faces.mono),
         _ => markdown_inks(mut v, TEXT_LG, t.faces.text, if quoted { t.muted } else { t.ink }, t),
     }
 }
@@ -963,7 +962,7 @@ priv fn markdown_body<Msg: std.Clone>(
         }
         .Code => {
             let tints: Vec<ui.StyleId> = if b.runs.any(|r| r.tint > 0u8) {
-                [text_style(mut v, t, CODE_PT, t.faces.mono, ansi_ink(t, i)) for i in 0..16]
+                [text_style(mut v, t, TEXT_CODE, t.faces.mono, ansi_ink(t, i)) for i in 0..16]
             } else {
                 []
             }

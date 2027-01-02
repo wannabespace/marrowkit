@@ -215,9 +215,10 @@ pub fn Theme.rooted(t: Theme, r: prim.Root) -> Theme {
 }
 
 /// The sizes of text, in points: a detail, a control's label, words in a list or a field, a text to
-/// read, a heading.
+/// read, a heading. `TEXT_CODE` is code's, whose letters are wider.
 pub const TEXT_XS: f32 = 11.0
 pub const TEXT_SM: f32 = 12.0
+pub const TEXT_CODE: f32 = 12.5
 pub const TEXT_MD: f32 = 13.0
 pub const TEXT_LG: f32 = 14.0
 pub const TEXT_XL: f32 = 20.0
