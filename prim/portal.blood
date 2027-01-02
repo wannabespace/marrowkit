@@ -1,4 +1,4 @@
-namespace chrome
+namespace prim
 
 // The look on Linux: what the desktop's portal says, over the bus of the person's session. The bus's own language is
 // spoken here, no more of it than two questions and one signal need, so an app needs no library for it.
@@ -22,10 +22,10 @@ priv struct Line {
 /// How long the window waits for the first answers, in ms.
 priv const SOON: i32 = 500
 
-priv fn portal_look(mut l: Line, first: bool, was: Look) -> Look needs { Shell } {
+priv fn portal_look(mut l: Line, first: bool, was: Look) -> Look needs { System } {
     let look = was
     if first {
-        l = line_open(address_path(Shell.env(c"DBUS_SESSION_BUS_ADDRESS") ?? "", Shell.env(c"XDG_RUNTIME_DIR") ?? ""))
+        l = line_open(address_path(System.env(c"DBUS_SESSION_BUS_ADDRESS") ?? "", System.env(c"XDG_RUNTIME_DIR") ?? ""))
         if l.fd < 0 { return look }
         line_ask(mut l)
         let until = std.perf.now_ns() + SOON.to_u64() * 1_000_000
@@ -50,11 +50,11 @@ priv fn address_path(address: str, session: str) -> str {
 }
 
 /// Connects, and says hello. The socket itself says who this is, so nothing is told.
-priv fn line_open(path: str) -> Line needs { Shell } {
+priv fn line_open(path: str) -> Line needs { System } {
     // A path of a socket has 107 bytes at most.
     if path.is_empty() || path.len() > 107 { return Line {} }
     // AF_UNIX, and SOCK_STREAM with SOCK_CLOEXEC.
-    let fd = Shell.socket(1, 1 | 0o2000000, 0)
+    let fd = System.socket(1, 1 | 0o2000000, 0)
     if fd < 0 { return Line {} }
     let to = std.bytes.Bytes.new()
     to.push_byte(1)
@@ -62,7 +62,7 @@ priv fn line_open(path: str) -> Line needs { Shell } {
     to.push_str(path)
     to.push_byte(0)
     let l = Line { fd }
-    if Shell.connect(fd, to, to.len().to_u32()) != 0 { line_close(mut l); return l }
+    if System.connect(fd, to, to.len().to_u32()) != 0 { line_close(mut l); return l }
     line_put(mut l, std.bytes.of_str("\0AUTH EXTERNAL\r\nDATA\r\nBEGIN\r\n"))
     // Its words are two lines, DATA and OK; what follows is messages.
     while l.fd >= 0 {
@@ -86,44 +86,44 @@ priv fn words_end(b: [u8]) -> Option<u64> {
     .None
 }
 
-priv fn line_close(mut l: Line) needs { Shell } {
-    if l.fd >= 0 { let _ = Shell.close(l.fd) }
+priv fn line_close(mut l: Line) needs { System } {
+    if l.fd >= 0 { let _ = System.close(l.fd) }
     l = Line {}
 }
 
 /// Whether something has come within `ms`. A line that is gone is ready too, and then reads nothing.
-priv fn line_ready(fd: i32, ms: i32) -> bool needs { Shell } {
+priv fn line_ready(fd: i32, ms: i32) -> bool needs { System } {
     // C's `pollfd`: the descriptor, then what is asked of it, POLLIN.
     let one: Vec<u64> = [fd.cast_unsigned().to_u64() | 1 << 32]
-    Shell.poll(mut one, 1, ms) > 0
+    System.poll(mut one, 1, ms) > 0
 }
 
 /// Takes what has come. False when the line is gone.
-priv fn line_take(mut l: Line) -> bool needs { Shell } {
+priv fn line_take(mut l: Line) -> bool needs { System } {
     let into: Vec<u8> = Vec.filled(4096, 0u8)
-    let n = Shell.take(l.fd, mut into, 0)
+    let n = System.take(l.fd, mut into, 0)
     if n <= 0 { return false }
     l.part.append_move(into[0..n.to_u64()].to_vec())
     true
 }
 
-priv fn line_put(mut l: Line, bytes: [u8]) needs { Shell } {
+priv fn line_put(mut l: Line, bytes: [u8]) needs { System } {
     // MSG_NOSIGNAL: a bus that is gone is an answer, and not the end of the program.
-    if l.fd >= 0 && Shell.put(l.fd, bytes, 0x4000) != bytes.len().to_i64() { line_close(mut l) }
+    if l.fd >= 0 && System.put(l.fd, bytes, 0x4000) != bytes.len().to_i64() { line_close(mut l) }
 }
 
-priv fn line_ask(mut l: Line) needs { Shell } {
+priv fn line_ask(mut l: Line) needs { System } {
     l.dark = line_setting(mut l, "color-scheme")
     l.contrast = line_setting(mut l, "contrast")
     l.open = 2
 }
-priv fn line_setting(mut l: Line, name: str) -> u32 needs { Shell } {
+priv fn line_setting(mut l: Line, name: str) -> u32 needs { System } {
     let portal = Far { to: "org.freedesktop.portal.Desktop", path: "/org/freedesktop/portal/desktop", face: "org.freedesktop.portal.Settings" }
     line_call(mut l, portal, "Read", ["org.freedesktop.appearance", name.clone()])
     l.serial
 }
 
-priv fn line_read(mut l: Line, mut look: Look) needs { Shell } {
+priv fn line_read(mut l: Line, mut look: Look) needs { System } {
     if !line_take(mut l) { line_close(mut l); return }
     while l.fd >= 0 {
         let n = match length(l.part) { .Whole { n } => n, .Part => return, .Bad => { line_close(mut l); return } }
@@ -147,7 +147,7 @@ priv fn line_read(mut l: Line, mut look: Look) needs { Shell } {
 priv struct Far { to: str, path: str, face: str }
 
 /// Sends a call with texts for its arguments.
-priv fn line_call(mut l: Line, there: Far, member: str, args: Vec<str>) needs { Shell } {
+priv fn line_call(mut l: Line, there: Far, member: str, args: Vec<str>) needs { System } {
     l.serial += 1
     line_put(mut l, call(l.serial, there, member, args))
 }

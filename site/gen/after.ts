@@ -31,7 +31,7 @@ const twin = new Map(pages.map((p) => [p.path, text(file(p.path).replace(".html"
 // Every thing has a page: this asks the repository itself and not the generator.
 const said = new Set(pages.filter((p) => p.path.startsWith("/components/")).flatMap((p) => p.blocks.flatMap((b) => ("h" in b ? [b.text] : "items" in b ? [...b.items.flatMap((i) => i.names), ...b.also].map((n) => n.name) : []))))
 for (const f of sources("kit")) for (const [, name] of read(f).matchAll(/^pub (?:fn|struct|enum|const|trait|type) ([\w.]+)/gm)) must(said.has(name) !== inner.has(name.split(".")[0]), said.has(name) ? `${f}: ${name} is only the kit's own, and is on a page` : `${f}: ${name} is on no page`)
-for (const [, name] of read("workspace.blood").split("grants:")[0].matchAll(/"(\w+)"/g)) must(["all", "boot", "seal", "edit", "snap", "chrome"].includes(name) || paths.has(name === "marrow" ? "/marrow" : homeOf(name)), `${name} has no page`)
+for (const [, name] of read("workspace.blood").split("grants:")[0].matchAll(/"(\w+)"/g)) must(["all", "boot", "seal", "edit", "snap"].includes(name) || paths.has(name === "marrow" ? "/marrow" : homeOf(name)), `${name} has no page`)
 // A component's page names the file `marrow add` says it is in.
 const index = contents().get("index")!.toString()
 for (const [, name, file] of index.matchAll(/^component (\w+) (\S+)/gm)) must(twin.get("/components/" + name.replaceAll("_", "-"))?.includes(`It is \`kit/${file}\``), `${name}: its page does not say that it is kit/${file}`)

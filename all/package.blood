@@ -7,7 +7,6 @@ Package {
         Dep { name: "form" }
         Dep { name: "edit" }
         Dep { name: "hotkeys", allow_ffi: true }
-        Dep { name: "chrome", allow_ffi: true }
         Dep { name: "prim", allow_ffi: true }
         Dep { name: "testing", allow_ffi: true }
         Dep { name: "snap", caps: [.Fs], allow_ffi: true }

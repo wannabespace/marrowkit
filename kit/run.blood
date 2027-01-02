@@ -16,7 +16,7 @@ namespace app
 
 /// What `run` needs of the system: a window, the keyboard the person types with, by which a shortcut is the same key
 /// on every layout, and whether they have the system light or dark.
-pub bundle Desktop = { ui.WindowHost, hotkeys.Keyboard, chrome.Shell }
+pub bundle Desktop = { ui.WindowHost, hotkeys.Keyboard, prim.System }
 
 /// How long the loop sleeps when nothing is due.
 priv const IDLE_MS: u64 = 60000
@@ -68,9 +68,9 @@ pub struct Hosted<S, Msg> {
     /// Which of the two the person chose.
     scheme: Scheme = Scheme.System,
     /// How the person has the system look.
-    watch: chrome.Watch = chrome.Watch {},
+    watch: prim.Watch = prim.Watch {},
     /// What a Mac has over the page.
-    top: chrome.Frame = chrome.Frame {},
+    top: prim.Frame = prim.Frame {},
     /// The window is shown. A Mac's that gets a bar of its own first gets it, so that nobody sees it grow.
     shown: bool = true,
     /// Messages found after a frame (what the root sends, what `each` asks), until the next
@@ -227,8 +227,8 @@ fn run_beside<S: std.Storable, Msg: prim.Rooted + std.Clone + std.Storable, D: s
     let _ = both.host.keyboard.follow()
     // Before the window opens, so that its first frame is right.
     let _ = both.host.watch.follow()
-    if !o.own_bar { both.host.top.top = chrome.bar_room(o.to_top) }
-    both.host.root.installed = chrome.packed()
+    if !o.own_bar { both.host.top.top = prim.bar_room(o.to_top) }
+    both.host.root.installed = prim.packed()
     let _ = both.host.dress()
     both.host.shown = !(std.os.target() is .MacOs) || o.to_top || o.own_bar
     let pasted: Option<str> = .None
@@ -308,7 +308,7 @@ fn run_beside<S: std.Storable, Msg: prim.Rooted + std.Clone + std.Storable, D: s
             for s in out.announcements { let _ = lw.sh.a11y_announce(s.text, !s.assertive) }
             r.restore_slot(ix, move lw)
         }
-        for i in logged..both.host.root.faults.len() { chrome.log("MarrowKit: ${both.host.root.faults[i]}.") }
+        for i in logged..both.host.root.faults.len() { prim.log("MarrowKit: ${both.host.root.faults[i]}.") }
         logged = both.host.root.faults.len()
         both.host.root.clip_out = .None
         both.host.root.clip_ask = false

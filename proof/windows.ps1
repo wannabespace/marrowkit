@@ -70,7 +70,7 @@ function Setup {
   Get-Command clang, lld-link | Select-Object Source | Out-Host
 }
 
-$libraries = 'router', 'async', 'form', 'hotkeys', 'chrome', 'edit', 'prim', 'testing', 'snap', 'devtools', 'native', 'updater', 'marrow', 'all'
+$libraries = 'router', 'async', 'form', 'hotkeys', 'edit', 'prim', 'testing', 'snap', 'devtools', 'native', 'updater', 'marrow', 'all'
 
 function Libraries {
   Step 'fetch' { blood pkg fetch }

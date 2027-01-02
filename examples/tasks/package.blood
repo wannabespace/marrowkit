@@ -8,8 +8,7 @@ Package {
         Dep { name: "devtools", allow_ffi: true }
         Dep { name: "edit" }
         Dep { name: "hotkeys", allow_ffi: true }
-        Dep { name: "chrome", allow_ffi: true }
-        Dep { name: "prim" }
+        Dep { name: "prim", allow_ffi: true }
         Dep { name: "snap" }
         Dep { name: "marrow", caps: [.Fs, .Process, .Env, .Clock, .Random, .Stdio] }
         Dep { name: "updater", caps: [.Fs, .Process, .Env, .Clock, .Random, .Stdio] }

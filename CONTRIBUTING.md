@@ -40,8 +40,8 @@ the workflow in `.github` is started by hand. While you work, `blood test router
 ## Rules a change keeps
 
 1. **A package names nothing above it.** The order is `router`, `async`, `form`, `native`, `updater` (`std` only), `marrow` (over `updater`), `edit`
-   (`ui.doc`), `hotkeys` (`ui`), `chrome` (nothing), `prim` (`ui`, `ui.authority`, `ui.doc`, `edit`, `hotkeys`), `testing` (`ui`, `prim`), `snap` (`ui`, `ui.tokens`, `html`, `router`), `devtools` (`ui`, `prim`), then
-   the kit (`ui`, `motion`, `md`, `async`, `prim`, `edit`, `hotkeys`, `chrome`, `devtools`). `prim` has no ink, font or radius of its
+   (`ui.doc`), `hotkeys` (`ui`), `prim` (`ui`, `ui.authority`, `ui.doc`, `edit`, `hotkeys`), `testing` (`ui`, `prim`), `snap` (`ui`, `ui.tokens`, `html`, `router`), `devtools` (`ui`, `prim`), then
+   the kit (`ui`, `motion`, `md`, `async`, `prim`, `edit`, `hotkeys`, `devtools`). `prim` has no ink, font or radius of its
    own: a look is the kit's.
 2. **A sibling is named, never pathed.** `Dep { name: "edit" }`, with no `source`: Blood refuses
    a fetched package whose dependency is a path.

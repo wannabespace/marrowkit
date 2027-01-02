@@ -81,6 +81,12 @@ And options that no page, example or app set:
 | rows of a menu, a select, a combobox and a command menu, `prim.Entry`, `prim.Find` | `h:` | nothing: a row is one line, and a searched one has `detail:` for more words |
 | `trigger_menu_content` | `w:` | nothing: 220 points |
 
+What is MarrowKit's own, and no app has to choose, is out of an app's way:
+
+| Was | Is | Edit |
+|---|---|---|
+| the package `chrome`, which came with the components | a part of `prim` | in `package.blood` take out the line of `chrome`, and give that of `prim` `allow_callbacks: ["prim_look_changed"]`; then copy `kit/run.blood` anew with `marrow add run --force`, or write `prim.System`, `prim.Watch` and `prim.Frame` for `chrome.Shell`, `chrome.Watch` and `chrome.Frame` in it |
+
 `marrow` reads a Mac's program by itself: `otool`, `vtool` and `lipo` are no longer asked for.
 
 ### If you fetched it before 31 December 2026: one order
@@ -132,7 +138,6 @@ message of the app's own comes, the answer is none.
 - **A page on a Mac begins below the title bar.** It lay under the window's three buttons. For a page that is a `sidebar`, `RunOpts { to_top: true }` lets its
   paper go up behind them, with `sidebar_bar` in line with them; what fills the sidebar is then `h - t.now.top` high.
   With `native`'s title bar hidden or bare, give `run` `own_bar: true` on a Mac too.
-- **A new inner package, `chrome`**, is how `run` knows all this: `package.blood` takes it, as `marrow add` writes. `Desktop` holds what it needs.
 - **An outline** (a button, a badge, a segmented track) has the border of a field. The dot of a list in `markdown` is larger.
 
 ### If you fetched it before 31 December 2026: polish

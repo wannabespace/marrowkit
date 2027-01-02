@@ -1,4 +1,4 @@
-namespace chrome
+namespace prim
 
 // What the kit's `run` has to know of the system round its window, and `ui` does not tell: whether the person has
 // it light or dark, and what a Mac draws over the top of the window. It is apart from `native`, which gives an app
@@ -7,9 +7,9 @@ namespace chrome
 // Read `Watch`, which follows the look, then `Frame`, which is a Mac's window. Linux's half is in portal.blood. On
 // Windows `ui` wakes the loop when the look changes, so asking is all.
 
-/// The system calls of this package. An app gives them once, in `main`: the kit's `Desktop` holds it.
+/// The system calls of this file and portal.blood. An app gives them once, in `main`: the kit's `Desktop` holds it.
 /// Nothing a system runs reaches another's.
-pub extern service Shell {
+extern service System {
     // One C function of macOS's, declared once for each kind of answer. Whole numbers and objects travel in one set of
     // registers and floating numbers in another, so one declaration serves any mix of them.
     priv fn send(obj: u64, sel: u64, a: u64, b: u64, c: u64, d: u64, x: f64, y: f64, w: f64, h: f64) -> u64 = "objc_msgSend"
@@ -21,7 +21,7 @@ pub extern service Shell {
     priv fn new_class(parent: u64, name: std.ffi.CStr, extra: u64) -> u64 = "objc_allocateClassPair"
     priv fn add_class(cls: u64) = "objc_registerClassPair"
     priv fn add_method(cls: u64, sel: u64, body: std.ffi.CFn<fn(u64, u64) -> u64>, types: std.ffi.CStr) -> u8 = "class_addMethod"
-    @c_symbol("chrome_changed")
+    @c_symbol("prim_look_changed")
     priv fn changed_body() -> std.ffi.CFn<fn(u64, u64) -> u64>
     // Windows'.
     priv fn registry(root: u64, key: std.ffi.CStr, name: std.ffi.CStr, kind: u32, got: u64, mut out: u64, mut size: u32) -> i32 = "RegGetValueA"
@@ -42,10 +42,10 @@ pub extern service Shell {
 }
 
 /// Whether the program runs in what `marrow build` puts it in, so that people use it, and not from its source.
-fn packed() -> bool needs { Shell } {
-    if std.os.target() is .MacOs { return pooled() { msg(msg(Shell.get_class(c"NSBundle"), c"mainBundle"), c"bundleIdentifier") != 0 } }
+fn packed() -> bool needs { System } {
+    if std.os.target() is .MacOs { return pooled() { msg(msg(System.get_class(c"NSBundle"), c"mainBundle"), c"bundleIdentifier") != 0 } }
     let into: Vec<u8> = Vec.filled(4096, 0u8)
-    let n: i64 = if std.os.target() is .Windows { Shell.win_path(0, mut into, 4096u32).to_i64() } else { Shell.link_path(c"/proc/self/exe", mut into) }
+    let n: i64 = if std.os.target() is .Windows { System.win_path(0, mut into, 4096u32).to_i64() } else { System.link_path(c"/proc/self/exe", mut into) }
     if n <= 0 || n >= 4096 { return false }
     in_package(std.text.from_utf8_lossy(into[0..n.to_u64()]))
 }
@@ -59,9 +59,9 @@ priv fn in_package(path: str) -> bool {
 }
 
 /// Writes a line to the program's log: its standard error.
-fn log(line: str) needs { Shell } {
+fn log(line: str) needs { System } {
     let text = std.bytes.of_str("$line\n")
-    if std.os.target() is .Windows { let _ = Shell.win_write(2, text.view_of(), text.len().to_u32()) } else { let _ = Shell.write(2, text.view_of()) }
+    if std.os.target() is .Windows { let _ = System.win_write(2, text.view_of(), text.len().to_u32()) } else { let _ = System.write(2, text.view_of()) }
 }
 
 /// How the person has the system look.
@@ -82,7 +82,7 @@ struct Watch {
 
 /// Reads the look again, and says whether it is another. Call it before the window opens, so that its first frame is
 /// right, and then once a turn of the loop, which every change wakes: on Linux by the descriptor `fd`.
-fn Watch.follow(mut w: Watch) -> bool needs { Shell } {
+fn Watch.follow(mut w: Watch) -> bool needs { System } {
     let was = w.look
     if std.os.target() is .MacOs { w.look = pooled() { mac_look(!w.begun) } }
     if std.os.target() is .Windows { w.look = win_look() }
@@ -95,14 +95,14 @@ fn Watch.follow(mut w: Watch) -> bool needs { Shell } {
 /// What the loop has to wake for besides its window, or -1.
 fn Watch.fd(w: Watch) -> i32 { w.line.fd }
 
-priv fn win_look() -> Look needs { Shell } {
+priv fn win_look() -> Look needs { System } {
     // Of the person's own settings (HKEY_CURRENT_USER), a number. With none, apps are light.
     let (light, size): (u64, u32) = (0, 4)
-    let says = Shell.registry(0x8000_0001, c"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize", c"AppsUseLightTheme", 16, 0, mut light, mut size) == 0
+    let says = System.registry(0x8000_0001, c"Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize", c"AppsUseLightTheme", 16, 0, mut light, mut size) == 0
     // SPI_GETHIGHCONTRAST fills a HIGHCONTRASTW: its size, then its bits, of which the first is that it is on.
     let how: Vec<u8> = Vec.filled(16, 0u8)
     how[0] = 16
-    Look { dark: says && light & 0xFFFF_FFFF == 0, contrast: Shell.setting(0x42, 16, mut how, 0) != 0 && how[4] & 1 == 1 }
+    Look { dark: says && light & 0xFFFF_FFFF == 0, contrast: System.setting(0x42, 16, mut how, 0) != 0 && how[4] & 1 == 1 }
 }
 
 // macOS.
@@ -113,48 +113,48 @@ priv fn win_look() -> Look needs { Shell } {
 priv struct Box { x: f64 = 0.0, y: f64 = 0.0, w: f64 = 0.0, h: f64 = 0.0 }
 
 /// Sends `name` to `obj`. Nothing (0) answers 0.
-priv fn msg(obj: u64, name: std.ffi.CStr, a: u64 = 0, b: u64 = 0, c: u64 = 0, d: u64 = 0) -> u64 needs { Shell } {
-    if obj == 0 { 0 } else { Shell.send(obj, Shell.get_sel(name), a, b, c, d, 0.0, 0.0, 0.0, 0.0) }
+priv fn msg(obj: u64, name: std.ffi.CStr, a: u64 = 0, b: u64 = 0, c: u64 = 0, d: u64 = 0) -> u64 needs { System } {
+    if obj == 0 { 0 } else { System.send(obj, System.get_sel(name), a, b, c, d, 0.0, 0.0, 0.0, 0.0) }
 }
 
 /// Runs `body` with a pool of its own, which releases what macOS made meanwhile.
 @inline
-priv fn pooled<R>(body: () -> R from { body }) -> R needs { Shell } {
-    let pool = msg(Shell.get_class(c"NSAutoreleasePool"), c"new")
+priv fn pooled<R>(body: () -> R from { body }) -> R needs { System } {
+    let pool = msg(System.get_class(c"NSAutoreleasePool"), c"new")
     defer { let _ = msg(pool, c"drain") }
     body()
 }
 
 /// The app itself. `ui` makes it with its first window, and it is the same one when it is asked for before.
-priv fn app() -> u64 needs { Shell } { msg(Shell.get_class(c"NSApplication"), c"sharedApplication") }
+priv fn app() -> u64 needs { System } { msg(System.get_class(c"NSApplication"), c"sharedApplication") }
 
 /// The app's appearance says both in its name: NSAppearanceNameAccessibilityDarkAqua.
-priv fn mac_look(first: bool) -> Look needs { Shell } {
+priv fn mac_look(first: bool) -> Look needs { System } {
     if first { mac_watch() }
     let name = msg(msg(app(), c"effectiveAppearance"), c"name")
     if name == 0 { return Look {} }
-    named(Shell.send_text(name, Shell.get_sel(c"UTF8String")) ?? "")
+    look_named(System.send_text(name, System.get_sel(c"UTF8String")) ?? "")
 }
 
-priv fn named(appearance: str) -> Look { Look { dark: appearance.contains("Dark"), contrast: appearance.contains("Accessibility") } }
+priv fn look_named(appearance: str) -> Look { Look { dark: appearance.contains("Dark"), contrast: appearance.contains("Accessibility") } }
 
 /// Has a change of the appearance wake the loop: `ui` waits for an event, and a change is none.
-priv fn mac_watch() needs { Shell } {
-    if Shell.get_class(c"MarrowChrome") != 0 { return }
-    let cls = Shell.new_class(Shell.get_class(c"NSObject"), c"MarrowChrome", 0)
-    let _ = Shell.add_method(cls, Shell.get_sel(c"observeValueForKeyPath:ofObject:change:context:"), Shell.changed_body(), c"v@:@@@^v")
-    Shell.add_class(cls)
+priv fn mac_watch() needs { System } {
+    if System.get_class(c"MarrowLook") != 0 { return }
+    let cls = System.new_class(System.get_class(c"NSObject"), c"MarrowLook", 0)
+    let _ = System.add_method(cls, System.get_sel(c"observeValueForKeyPath:ofObject:change:context:"), System.changed_body(), c"v@:@@@^v")
+    System.add_class(cls)
     // The one of its class lives as long as the program.
-    let path = Shell.send_words(Shell.get_class(c"NSString"), Shell.get_sel(c"stringWithUTF8String:"), c"effectiveAppearance")
+    let path = System.send_words(System.get_class(c"NSString"), System.get_sel(c"stringWithUTF8String:"), c"effectiveAppearance")
     let _ = msg(app(), c"addObserver:forKeyPath:options:context:", msg(cls, c"new"), path)
 }
 
 /// The appearance is another: an event that means nothing ends the wait of the window's loop.
-@c_fn("chrome_changed")
-priv fn changed(_this: u64, _cmd: u64) -> u64 needs { Shell } {
+@c_fn("prim_look_changed")
+priv fn changed(_this: u64, _cmd: u64) -> u64 needs { System } {
     if !(std.os.target() is .MacOs) { return 0 }
     // 15 is NSEventTypeApplicationDefined.
-    let e = msg(Shell.get_class(c"NSEvent"), c"otherEventWithType:location:modifierFlags:timestamp:windowNumber:context:subtype:data1:data2:", 15)
+    let e = msg(System.get_class(c"NSEvent"), c"otherEventWithType:location:modifierFlags:timestamp:windowNumber:context:subtype:data1:data2:", 15)
     msg(app(), c"postEvent:atStart:", e)
 }
 
@@ -173,14 +173,14 @@ struct Frame {
 }
 
 /// How much that is in a window that is not open yet.
-fn bar_room(over: bool) -> f32 needs { Shell } {
+fn bar_room(over: bool) -> f32 needs { System } {
     if over { if std.os.target() is .MacOs { return pooled() { mac_bar() } } }
     0.0
 }
 
 /// Gives the window `handle` its top. `paper` is the page's colour, linear as `ui` has it, which a bar over the page has too.
 /// Call it once a turn: it asks macOS for something only when something is another.
-fn Frame.fit(mut f: Frame, handle: u64, over: bool, paper: (f32, f32, f32)) needs { Shell } {
+fn Frame.fit(mut f: Frame, handle: u64, over: bool, paper: (f32, f32, f32)) needs { System } {
     if std.os.target() is .MacOs { pooled() { mac_fit(mut f, handle, over, paper) } }
 }
 
@@ -189,11 +189,11 @@ priv const TITLED: u64 = 1
 priv const FULL: u64 = 1 << 14
 priv const UNDER: u64 = 1 << 15
 
-priv fn mac_bar() -> f32 needs { Shell } {
-    Shell.send_box(Shell.get_class(c"NSWindow"), Shell.get_sel(c"frameRectForContentRect:styleMask:"), TITLED, 0, 0, 0, 0.0, 0.0, 100.0, 100.0).h.to_f32() - 100.0
+priv fn mac_bar() -> f32 needs { System } {
+    System.send_box(System.get_class(c"NSWindow"), System.get_sel(c"frameRectForContentRect:styleMask:"), TITLED, 0, 0, 0, 0.0, 0.0, 100.0, 100.0).h.to_f32() - 100.0
 }
 
-priv fn mac_fit(mut f: Frame, handle: u64, over: bool, paper: (f32, f32, f32)) needs { Shell } {
+priv fn mac_fit(mut f: Frame, handle: u64, over: bool, paper: (f32, f32, f32)) needs { System } {
     if handle != f.handle || f.window == 0 { f = Frame { handle, window: mac_window(handle) } }
     if f.window == 0 { return }
     let mask = msg(f.window, c"styleMask")
@@ -201,24 +201,24 @@ priv fn mac_fit(mut f: Frame, handle: u64, over: bool, paper: (f32, f32, f32)) n
     f.top = if over && mask & FULL == 0 { mac_bar() } else { 0.0 }
     if mask & FULL == 0 && f.barred == over {
         // The page keeps its size, and the window its bottom left corner.
-        let was = Shell.send_box(f.window, Shell.get_sel(c"frame"), 0, 0, 0, 0, 0.0, 0.0, 0.0, 0.0)
+        let was = System.send_box(f.window, System.get_sel(c"frame"), 0, 0, 0, 0, 0.0, 0.0, 0.0, 0.0)
         let bar = mac_bar().to_f64()
         let _ = msg(f.window, c"setStyleMask:", if over { mask | UNDER } else { mask & ~UNDER })
         // 0 is NSWindowTitleVisible.
         let _ = msg(f.window, c"setTitleVisibility:", if over { 1 } else { 0 })
-        let _ = Shell.send(f.window, Shell.get_sel(c"setFrame:display:"), 1, 0, 0, 0, was.x, was.y, was.w, was.h + (if over { -bar } else { bar }))
+        let _ = System.send(f.window, System.get_sel(c"setFrame:display:"), 1, 0, 0, 0, was.x, was.y, was.w, was.h + (if over { -bar } else { bar }))
         // Who puts the three buttons elsewhere (`native`) does it when a size is told of, and the bar is laid out anew after that:
         // it is told again.
         let _ = msg(f.window, c"layoutIfNeeded")
-        let center = msg(Shell.get_class(c"NSNotificationCenter"), c"defaultCenter")
-        let told = Shell.send_words(Shell.get_class(c"NSString"), Shell.get_sel(c"stringWithUTF8String:"), c"NSWindowDidResizeNotification")
+        let center = msg(System.get_class(c"NSNotificationCenter"), c"defaultCenter")
+        let told = System.send_words(System.get_class(c"NSString"), System.get_sel(c"stringWithUTF8String:"), c"NSWindowDidResizeNotification")
         let _ = msg(center, c"postNotificationName:object:", told, f.window)
         f.barred = !over
     }
     if f.barred && f.paper != .Some(paper) {
         f.paper = .Some(paper)
         let (r, g, b) = (coded(paper.0), coded(paper.1), coded(paper.2))
-        let colour = Shell.send(Shell.get_class(c"NSColor"), Shell.get_sel(c"colorWithSRGBRed:green:blue:alpha:"), 0, 0, 0, 0, r, g, b, 1.0)
+        let colour = System.send(System.get_class(c"NSColor"), System.get_sel(c"colorWithSRGBRed:green:blue:alpha:"), 0, 0, 0, 0, r, g, b, 1.0)
         let _ = msg(f.window, c"setBackgroundColor:", colour)
     }
 }
@@ -227,9 +227,9 @@ priv fn mac_fit(mut f: Frame, handle: u64, over: bool, paper: (f32, f32, f32)) n
 priv fn coded(x: f32) -> f64 { (if x <= 0.0031308 { x * 12.92 } else { 1.055 * std.f32.pow(x, 1.0 / 2.4) - 0.055 }).to_f64() }
 
 /// The window `ui` knows by `handle`: it gives the window's delegate that number.
-priv fn mac_window(handle: u64) -> u64 needs { Shell } {
+priv fn mac_window(handle: u64) -> u64 needs { System } {
     let all = msg(app(), c"windows")
-    let known = Shell.get_sel(c"shellHandle")
+    let known = System.get_sel(c"shellHandle")
     for i in 0..msg(all, c"count") {
         let one = msg(all, c"objectAtIndex:", i)
         let by = msg(one, c"delegate")

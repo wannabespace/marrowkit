@@ -23,8 +23,7 @@ Package {
         Dep { name: "async", source: .Git { url: "https://github.com/wannabespace/marrowkit.git", branch: "main", path: "async" }, caps: [.Process, .Net, .Scheduler] }
         Dep { name: "form", source: .Git { url: "https://github.com/wannabespace/marrowkit.git", branch: "main", path: "form" } }
         Dep { name: "hotkeys", source: .Git { url: "https://github.com/wannabespace/marrowkit.git", branch: "main", path: "hotkeys" }, allow_ffi: true, allow_callbacks: ["hotkeys_named"] }
-        Dep { name: "chrome", source: .Git { url: "https://github.com/wannabespace/marrowkit.git", branch: "main", path: "chrome" }, allow_ffi: true, allow_callbacks: ["chrome_changed"] }
-        Dep { name: "prim", source: .Git { url: "https://github.com/wannabespace/marrowkit.git", branch: "main", path: "prim" }, allow_ffi: true }
+        Dep { name: "prim", source: .Git { url: "https://github.com/wannabespace/marrowkit.git", branch: "main", path: "prim" }, allow_ffi: true, allow_callbacks: ["prim_look_changed"] }
         Dep { name: "devtools", source: .Git { url: "https://github.com/wannabespace/marrowkit.git", branch: "main", path: "devtools" }, allow_ffi: true }
         Dep { name: "native", source: .Git { url: "https://github.com/wannabespace/marrowkit.git", branch: "main", path: "native" }, caps: [.Fs, .Process, .Env, .Net, .Clock, .Random], allow_ffi: true, allow_callbacks: ["native_told", "native_answered", "native_news", "native_hotkey", "native_win_hub", "native_win_frame", "native_win_drop"] }
         Dep { name: "updater", source: .Git { url: "https://github.com/wannabespace/marrowkit.git", branch: "main", path: "updater" }, caps: [.Fs, .Process, .Env, .Clock, .Random, .Stdio] }
@@ -45,7 +44,7 @@ go. `caps` is what the app lets a package touch, and `allow_ffi` that it, or wha
 | take another package, or one alone | `blood pkg add`, whole: `marrow add <package>` adds nothing and prints it. By hand, put its folder in `path` and its name in `name`; keep `ui` for `hotkeys`, `prim` and `testing` |
 | build and sign the app | `marrow new .`, once: [marrow](MARROW.md#adding-it-to-an-app) |
 | build it on GitHub | [docs/GITHUB.md](GITHUB.md) |
-| have no window | leave out `hotkeys`, `chrome`, `prim`, `ui` and `ui.app` |
+| have no window | leave out `hotkeys`, `prim`, `ui` and `ui.app` |
 | fetch from a clone | `url: "file:///path/to/marrowkit", rev: "<commit>"`, and `BLOOD_PKG_ALLOW_LOCAL=1` before each `blood` |
 
 ## The packages
@@ -62,7 +61,7 @@ go. `caps` is what the app lets a package touch, and `allow_ffi` that it, or wha
 | [native](../native) | menus, notifications, secrets, files and the rest an app has of the system | `std` |
 | [updater](../updater) | an app that updates itself | `std` |
 | [marrow](../marrow) | an app built, signed, notarized and packaged | `std`, `updater`, `binfmt`, `tar` |
-| [kit](../kit), copied | the components, in two themes | `ui`, `motion`, `md`, `async`, `prim`, `edit`, `hotkeys`, `chrome`, and native for a context menu |
+| [kit](../kit), copied | the components, in two themes | `ui`, `motion`, `md`, `async`, `prim`, `edit`, `hotkeys`, and native for a context menu |
 
 `edit`, `chrome` and `devtools` are not for picking: they come with the components. Nor is `snap`, which draws MarrowKit's own pictures.
 
@@ -79,6 +78,6 @@ A package names only what its row lists. `router`, `async` and `form` run on a s
   what is read.
 - **The kit's `run` owns the window's loop.** An app with a loop of its own connects `prim` by hand: a value, a call in `draw`, one
   after each frame, one in `updater`. [How](PRIM.md).
-- **Package names are short.** An app cannot also depend on another package called `router`, `async`, `form`, `edit`, `hotkeys`, `chrome`, `prim`,
+- **Package names are short.** An app cannot also depend on another package called `router`, `async`, `form`, `edit`, `hotkeys`, `prim`,
   `testing`, `snap`, `devtools`, `native`, `updater` or `marrow`.
 - **`snap`'s frame is a picture**: nothing on it presses. [What it cannot show](SNAP.md).

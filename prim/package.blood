@@ -7,4 +7,11 @@ Package {
         allow_ffi: true,
         allow_callbacks: ["blood_ui_live_relayout_cb"],
     }, Dep { name: "ui.app", source: .Blood, allow_ffi: true }, Dep { name: "ui.authority", source: .Blood }, Dep { name: "ui.doc", source: .Blood }, Dep { name: "motion", source: .Blood }]
+    ffi: Ffi {
+        // macOS is spoken to through its own runtime (system.blood), so there is no C or Objective-C file.
+        symbols: ["objc_getClass", "objc_msgSend", "objc_allocateClassPair", "objc_registerClassPair", "sel_registerName", "class_addMethod", "prim_look_changed",
+            "RegGetValueA", "SystemParametersInfoW", "getenv", "socket", "connect", "send", "recv", "poll", "close", "GetModuleFileNameA", "_write", "readlink", "write"]
+        macos: Link { libs: ["objc"], frameworks: ["AppKit"] }
+        windows: Link { libs: ["advapi32", "user32"] }
+    }
 }

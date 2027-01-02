@@ -1,17 +1,17 @@
-namespace chrome
+namespace prim
 
-// The two halves that can be asked here: a Mac's names, and the words of the bus. A window's top is held by
-// proof/chrome.sh, and the desktop of Linux by proof/desktop.sh.
+// The two halves that can be asked here: a Mac's names, and the words of the bus. The desktop of Linux is
+// held by proof/desktop.sh.
 
 test "an appearance says in its name whether it is dark and whether its contrast is increased" {
-    assert named("NSAppearanceNameAqua") == Look {} && named("") == Look {}
-    assert named("NSAppearanceNameDarkAqua") == Look { dark: true }
-    assert named("NSAppearanceNameAccessibilityAqua") == Look { contrast: true }
-    assert named("NSAppearanceNameAccessibilityDarkAqua") == Look { dark: true, contrast: true }
+    assert look_named("NSAppearanceNameAqua") == Look {} && look_named("") == Look {}
+    assert look_named("NSAppearanceNameDarkAqua") == Look { dark: true }
+    assert look_named("NSAppearanceNameAccessibilityAqua") == Look { contrast: true }
+    assert look_named("NSAppearanceNameAccessibilityDarkAqua") == Look { dark: true, contrast: true }
 }
 
 test "the system is asked, and a second time it is no other" {
-    provide { Shell } {
+    provide { System } {
         let w = Watch {}
         assert !w.follow() && w.begun
         assert !w.follow()
@@ -19,7 +19,7 @@ test "the system is asked, and a second time it is no other" {
 }
 
 test "a program run from its source is not in a package, and one that a person installed is" {
-    provide { Shell } {
+    provide { System } {
         assert !packed()
         log("a line of the log")
     }
@@ -28,7 +28,7 @@ test "a program run from its source is not in a package, and one that a person i
 }
 
 test "only a Mac's page that goes up to the edge lies under a bar" {
-    provide { Shell } {
+    provide { System } {
         assert bar_room(false) == 0.0
         if std.os.target() is .MacOs { assert bar_room(true) >= 22.0 && bar_room(true) <= 40.0 } else { assert bar_room(true) == 0.0 }
         // A window that is not there is left alone.
@@ -86,7 +86,7 @@ test "the bus's own words end where its messages begin" {
 }
 
 /// Follows until the look is `to`, as a loop does that sleeps on the descriptor.
-priv fn until(mut w: Watch, to: Look) -> bool needs { Shell } {
+priv fn until(mut w: Watch, to: Look) -> bool needs { System } {
     for _ in 0..20u64 {
         if w.look == to { return true }
         if w.fd() < 0 || !line_ready(w.fd(), 500) { return false }
@@ -97,8 +97,8 @@ priv fn until(mut w: Watch, to: Look) -> bool needs { Shell } {
 
 // Only in proof/desktop.sh, on a desktop that is played (NATIVE_DESKTOP).
 test "a desktop of Linux says how it looks, and says it again when the person changes it" {
-    provide { Shell } {
-        if !(std.os.target() is .Linux) || (Shell.env(c"NATIVE_DESKTOP") ?? "").is_empty() { return }
+    provide { System } {
+        if !(std.os.target() is .Linux) || (System.env(c"NATIVE_DESKTOP") ?? "").is_empty() { return }
         let w = Watch {}
         let _ = w.follow()
         assert w.fd() >= 0 && w.look == Look {}

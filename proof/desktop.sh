@@ -1,5 +1,5 @@
 #!/bin/sh
-# Proves what `native`, `hotkeys` and `chrome` do on Linux, on a stand-in for a desktop in Docker: a bus for the person and one
+# Proves what `native`, `hotkeys` and `prim` do on Linux, on a stand-in for a desktop in Docker: a bus for the person and one
 # for the machine, the notifications, panels, tray, shortcuts and settings played by proof/desktop/desktop.py,
 # GNOME's own keyring for the secrets, with its own dialog, and a window manager; then `examples/everything`
 # in a window, whose title bar is dragged and pressed. Nothing of this computer is asked. Apart from the gate:
@@ -31,7 +31,7 @@ grep -q ready "$XDG_RUNTIME_DIR/ready"
 # The person at the keyring: they type its password when its dialog comes up, and twice for a keyring that is new.
 (while :; do w=$(xdotool search --onlyvisible --class gcr-prompter 2>/dev/null | tail -1); [ -n "$w" ] && sleep 0.5 && xdotool windowfocus --sync "$w" type test && { xdotool getwindowname "$w" | grep -q Unlock || xdotool key Tab type test; } && xdotool key Return && sleep 2; sleep 0.2; done) 2>/dev/null &
 hands=$!
-blood test chrome
+blood test prim -k desktop
 blood test native --timeout=120
 kill "$hands"
 blood test hotkeys
