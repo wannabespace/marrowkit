@@ -255,6 +255,7 @@ priv fn linux_do<Msg: std.Clone + std.Storable>(w: Wish<Msg>, tried: bool, mut o
             unslip(mut o.linux.notes, note)
             forget(mut o.notes, note)
         }
+        .AskNotes => {}
         .NoteSettings => if !ran(SETTINGS, "") { event(mut out, .Failed { what: "open", with: "the settings of notifications" }) }
         .Badge { text } => {
             let n = whole(text)

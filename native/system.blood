@@ -73,6 +73,7 @@ priv enum Wish<Msg> {
     Act { id: u64, what: Act }
     Notify { n: Note<Msg> }
     TakeBack { id: str }
+    AskNotes
     NoteSettings
     Badge { text: str }
     Progress { done: Option<f32> }
@@ -269,6 +270,7 @@ priv fn mac_do<Msg: std.Clone + std.Storable>(w: Wish<Msg>, tried: bool, mut o: 
             event(mut out, .NotShown { id: n.id.clone(), why: "only a packaged app can show notifications", settings: false })
         }
         .TakeBack { id: note } => { mac_take_back(note); forget(mut o.notes, note) }
+        .AskNotes => { mac_ask_person(number); o.next += 1 }
         .NoteSettings => mac_note_settings(id)
         .Badge { text } => tell(msg(app(), "dockTile"), "setBadgeLabel:", if text.is_empty() { 0 } else { ns(text) })
         .Progress { done } => mac_progress(done)

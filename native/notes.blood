@@ -8,6 +8,8 @@ pub struct Note<Msg> {
     id: str = "",
     title: str = "",
     text: str = "",
+    /// Those with the same one lie together in a Mac's list, as the messages of one talk.
+    thread: str = "",
     sound: bool = false,
     /// The path of a picture shown beside the text. "" for none.
     picture: str = "",
@@ -35,6 +37,10 @@ pub struct Button<Msg> {
 /// On a Mac only a packaged app can show them: one run from source gets `NotShown`.
 /// `n`: what it says, and what a press on it sends.
 pub fn System.notify<Msg>(mut s: System<Msg>, move n: Note<Msg>) { ask_for(mut s, .Notify { n: move n }) }
+
+/// Asks the person now whether the app may show notifications, and not with the first one: as they begin what one will end.
+/// macOS asks it once; elsewhere nobody is asked.
+pub fn System.ask_notes<Msg>(mut s: System<Msg>) { ask_for(mut s, .AskNotes) }
 
 /// Opens the page of the system's settings where the person allows this app's notifications.
 pub fn System.note_settings<Msg>(mut s: System<Msg>) { ask_for(mut s, .NoteSettings) }
@@ -97,6 +103,12 @@ priv fn note_center() -> u64 needs { Desk } {
 // A notification is shown in three steps, each answered later: what the person allows is read ("settings"); if they were never
 // asked, they are ("answer"); then it is handed over, and macOS says what was wrong with it ("added").
 
+/// Asks the person for a badge (1), a sound (2) and a banner (4).
+priv fn mac_ask_person(number: u64) needs { Desk } {
+    let c = note_center()
+    if c != 0 { let _ = ask(c, "requestAuthorizationWithOptions:completionHandler:", With { a: 7, b: block(number) }) }
+}
+
 /// Reads what the person allows. False where there is nobody to ask.
 priv fn mac_ask_note(number: u64) -> bool needs { Desk } {
     let c = note_center()
@@ -122,8 +134,7 @@ priv fn mac_note_step<Msg>(n: Note<Msg>, number: u64, step: str, said: u64, mut 
     }
     // 0 is that the person was never asked, 1 that they said no, and more that they said yes in one way or another.
     if step == "settings" && status == 0 && !tried {
-        // A badge (1), a sound (2) and a banner (4).
-        let _ = ask(c, "requestAuthorizationWithOptions:completionHandler:", With { a: 7, b: block(number) })
+        mac_ask_person(number)
         return false
     }
     if step == "settings" && status < 2 {
@@ -145,6 +156,7 @@ priv fn mac_request<Msg>(n: Note<Msg>) -> u64 needs { Desk } {
     tell(c, "setTitle:", ns(n.title))
     tell(c, "setBody:", ns(n.text))
     if n.sound { tell(c, "setSound:", msg(class("UNNotificationSound"), "defaultSound")) }
+    if !n.thread.is_empty() { tell(c, "setThreadIdentifier:", ns(n.thread)) }
     if !n.buttons.is_empty() { tell(c, "setCategoryIdentifier:", ns(kind_of_buttons(n))) }
     if !n.picture.is_empty() {
         let one = mac_attached(n.picture)

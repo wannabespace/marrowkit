@@ -100,7 +100,7 @@ test "the menu bar has the app's menus among its own, and again after a change" 
 }
 
 test "a notification is handed to macOS with its buttons, and a press on one is its message" {
-    let n = Note<u64> { id: "mail 3", title: "Anna", text: "Lunch?", sound: true, press: .Some(1u64), buttons: [Button<u64> { title: "Reply", send: 2u64 }, Button<u64> { title: "Later", send: 3u64 }] }
+    let n = Note<u64> { id: "mail 3", title: "Anna", text: "Lunch?", thread: "anna", sound: true, press: .Some(1u64), buttons: [Button<u64> { title: "Reply", send: 2u64 }, Button<u64> { title: "Later", send: 3u64 }] }
     assert pressed([n.clone()], "mail 3", .Some(1)) == .Some(3u64) && pressed([n.clone()], "mail 3", .None) == .Some(1u64)
     assert pressed([n.clone()], "mail 3", .Some(2)) == .None && pressed([n.clone()], "mail 4", .None) == .None
     if !(std.os.target() is .MacOs) { return }
@@ -112,7 +112,7 @@ test "a notification is handed to macOS with its buttons, and a press on one is 
             load("UserNotifications")
             let r = mac_request(n)
             let c = msg(r, "content")
-            assert text_of(msg(r, "identifier")) == "mail 3" && text_of(msg(c, "title")) == "Anna" && text_of(msg(c, "body")) == "Lunch?" && msg(c, "sound") != 0
+            assert text_of(msg(r, "identifier")) == "mail 3" && text_of(msg(c, "title")) == "Anna" && text_of(msg(c, "body")) == "Lunch?" && text_of(msg(c, "threadIdentifier")) == "anna" && msg(c, "sound") != 0
             let kind = mac_buttons(n)
             assert text_of(msg(kind, "identifier")) == text_of(msg(c, "categoryIdentifier"))
             let two = msg(kind, "actions")

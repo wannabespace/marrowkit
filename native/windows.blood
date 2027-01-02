@@ -34,7 +34,7 @@ pub struct Window {
 /// Something done to a window (`System.act`).
 @derive(Copy, Eq, Show)
 pub enum Act {
-    /// It comes to the front, and the app with it.
+    /// It comes to the front, out of the Dock too, and the app with it.
     Front
     /// It goes with the pointer until the button is let go. Ask for it as the title bar is pressed.
     Drag
@@ -215,7 +215,7 @@ priv fn mac_state(at: u64, bar: TitleBar) -> Look needs { Desk } {
 priv fn mac_act(at: u64, what: Act) needs { Desk } {
     if at == 0 { return }
     match what {
-        .Front => { tell(at, "makeKeyAndOrderFront:"); tell(app(), "activateIgnoringOtherApps:", 1) }
+        .Front => { if yes(at, "isMiniaturized") { tell(at, "deminiaturize:") }; tell(at, "makeKeyAndOrderFront:"); tell(app(), "activateIgnoringOtherApps:", 1) }
         .Drag => mac_drag(at)
         .DoubleClick => {
             let how = text_of(msg(msg(class("NSUserDefaults"), "standardUserDefaults"), "stringForKey:", ns("AppleActionOnDoubleClick")))

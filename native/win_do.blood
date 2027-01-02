@@ -19,6 +19,7 @@ priv fn win_do<Msg: std.Clone + std.Storable>(w: Wish<Msg>, mut o: Own<Msg>, id:
             _ => event(mut out, .NotShown { id: n.id.clone(), why: "notifications are turned off for this app", settings: true })
         }
         // Its page lists the apps, and has none of its own for one.
+        .AskNotes => {}
         .NoteSettings => { let _ = Desk.win_open(0, wide("open"), wide("ms-settings:notifications"), 0, 0, 1) }
         .TakeBack { id: note } => { win_take_back(id, note); forget(mut o.notes, note) }
         .Badge { text } => win_badge(win_shown(windows, 0), text)

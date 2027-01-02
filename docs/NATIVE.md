@@ -12,7 +12,7 @@ that calls nothing loads nothing.
 |---|---|
 | windows | `frame`, `window`, `act`, `look` |
 | menus, tray | `menus`, `popup`, `tray`, made of `item`, `check`, `rule` |
-| notifications, Dock | `notify`, `take_back`, `note_settings`, `badge`, `progress`, `attention` |
+| notifications, Dock | `notify`, `ask_notes`, `take_back`, `note_settings`, `badge`, `progress`, `attention` |
 | secrets | `secret`, `keep_secret`, `drop_secret` |
 | files | `open_files`, `save_file`, `reveal`, `open_file`, `trash`, `browse` |
 | clipboard | `copy_files`, `copy_picture`, `paste_files`, `paste_picture` |

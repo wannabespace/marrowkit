@@ -14,7 +14,7 @@ A title, a text, and what a press on it sends:
 ```blood file=examples/everything/calls.blood region=lunch
 ```
 
-The first one makes macOS ask the person for permission, once, in a banner that is easy to miss. A press on it brings your app forward and sends `press`; a button sends its own message. All but the title can be left out.
+The first one makes macOS ask the person for permission, once, in a banner that is easy to miss. `a.system.ask_notes()` asks sooner, as when they begin what a notification will end. A press on it brings your app forward and sends `press`; a button sends its own message. All but the title can be left out.
 
 A button with `reply: true` opens a field to write in. The words are in `system.reply` while its message is in `update`. `picture` is the path of a picture to show beside the text.
 
