@@ -85,7 +85,7 @@ private() {
     # What an app's author calls is marked pub, and is what the documentation lists. All else can be named by the kit, by a test
     # or by an app with a loop of its own, and may change without a word. A number that moves here is meant.
     say "private: the names each library offers"
-    for said in hotkeys:18 prim:140 router:30 async:21 form:16 updater:14 testing:57 native:65 marrow:4 edit:0 devtools:0 kit:369; do
+    for said in hotkeys:18 prim:140 router:30 async:21 form:16 updater:14 testing:50 native:65 marrow:1 edit:0 devtools:0 kit:359; do
         p=${said%:*}
         n=$(ls "$p"/*.blood | grep -v '_tests\.blood$' | xargs cat | grep -cE '^pub (linear )?(fn|struct|enum|const|trait|type) ' || true)
         [ "$n" = "${said#*:}" ] || die "$p offers $n names, and ${said#*:} are meant: take pub off what only the others need, or change the number in check.sh"

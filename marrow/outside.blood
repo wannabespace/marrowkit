@@ -8,7 +8,7 @@ namespace marrow
 // MARROW_FROM says where the person stands, for `add` the folder of the app around them.
 
 /// The whole tool: reads the command line and does what it says.
-pub fn outside() -> u8 needs { std.sys.Fs, std.sys.Process, std.sys.Stdio, std.sys.Env } {
+fn outside() -> u8 needs { std.sys.Fs, std.sys.Process, std.sys.Stdio, std.sys.Env } {
     let args = std.os.args()
     ended(if args.is_empty() { "" } else { args[0].clone() }, try { run_outside(args)?; 0u8 } catch { s => stopped(args, s) })
 }

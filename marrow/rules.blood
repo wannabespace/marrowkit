@@ -23,7 +23,7 @@ enum Why {
 
 /// Why a field is refused, as the end of a line that begins with its name: `dmg.width: it is at least 300`.
 /// `w`: the reason.
-pub fn told(w: Why) -> str {
+fn told(w: Why) -> str {
     match w {
         .Needed => "it is needed",
         .NotPlain => "it is one line",

@@ -50,7 +50,7 @@ priv fn Rule.slug(r: Rule) -> str {
 /// One place where the view does not follow the model: the rule, the control (its role, name and
 /// box), what was expected and what happened.
 @derive(Eq, Show)
-pub struct Fault { rule: Rule, control: str, expected: str, got: str }
+struct Fault { rule: Rule, control: str, expected: str, got: str }
 
 /// The fault as one line: `press-ring: button "Save" at 12,40 80x24: expected no ring after a
 /// press; got a ring on button "Next" at 100,40 80x24`.

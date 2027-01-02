@@ -40,7 +40,7 @@ pub const ROOM: motion.Spring = motion.Spring { duration: 0.22, bounce: 0.0 }
 
 /// For something let go past where it may stay, or folded away (`pane`): it goes a little too far
 /// and comes back. About 300 ms.
-pub const BOUNCE: motion.Spring = motion.Spring { duration: 0.32, bounce: 0.2 }
+priv const BOUNCE: motion.Spring = motion.Spring { duration: 0.32, bounce: 0.2 }
 
 /// For what is in the hand: it is where it is put, and keeps the spring's place for when it is let go.
 const FOLLOWS: motion.Spring = motion.Spring { duration: 0.004, bounce: 0.0 }

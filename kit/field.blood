@@ -52,7 +52,7 @@ fn field_pad(t: Theme) -> f32 { (t.size.h() - H_XS) / 2.0 - HAIRLINE }
 /// `ui` draws the caret and the selection as tall as the space inside the padding. With this
 /// padding they are a little taller than the text, as in a browser, and never as tall as the field.
 /// `size`: the text's.
-pub fn line_pad(t: Theme, size: f32, h: f32) -> ui.Insets {
+priv fn line_pad(t: Theme, size: f32, h: f32) -> ui.Insets {
     let line = std.f32.floor(size * 0.7) * 2.0
     let side = std.f32.max(0.0, (h - line) / 2.0)
     let on = text_level(t, ui.Font.sized(size, t.faces.text))
@@ -266,7 +266,7 @@ pub fn title_field<Msg>(
 /// when an edit starts.
 /// `text`: the title.
 /// `font`: the face it is set in.
-pub fn title_width<Msg>(mut v: ui.View<Msg>, text: str, font: ui.Font, room: f32) -> f32 {
+priv fn title_width<Msg>(mut v: ui.View<Msg>, text: str, font: ui.Font, room: f32) -> f32 {
     std.f32.max(0.0, std.f32.min(std.f32.ceil(v.measure_text(text, font) + SPACE_1), room))
 }
 

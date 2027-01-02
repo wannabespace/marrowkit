@@ -145,7 +145,7 @@ pub struct ButtonState {
 /// `kind`: the button's.
 /// `size`: The button's size.
 /// `s`: what it is in the middle of.
-pub fn button_surface_in(t: Theme, kind: ButtonKind, size: ButtonSize, live: bool, s: ButtonState) -> ui.Style {
+priv fn button_surface_in(t: Theme, kind: ButtonKind, size: ButtonSize, live: bool, s: ButtonState) -> ui.Style {
     let m = size.metrics(t)
     let takes = live && !s.busy && kind != .Link
     let held = s.chosen == .Some(true) || s.on == .Some(true)

@@ -4,8 +4,8 @@ namespace app
 // modal, so Tab and presses stay inside it and Escape closes it).
 
 /// A dialog's default width, and its padding.
-pub const DIALOG_W: f32 = 360.0
-pub const DIALOG_PAD: f32 = SPACE_8
+priv const DIALOG_W: f32 = 360.0
+priv const DIALOG_PAD: f32 = SPACE_8
 
 /// How strongly the backdrop behind a dialog dims the window (0 to 1).
 priv const SCRIM_LEVEL: f32 = 0.5
@@ -225,7 +225,7 @@ pub fn dialog_beside<Msg: prim.Rooted + std.Clone + std.Storable>(
 fn beside_id(under: ui.Id, key: str) -> ui.Id { panel_id(under, key) }
 
 /// The width a dialog that asks for `w` gets in this window: at most what keeps its edges visible.
-pub fn dialog_width<Msg>(mut v: ui.View<Msg>, w: f32) -> f32 { fit_window(w, v.width(), prim.PLACE_EDGE) }
+priv fn dialog_width<Msg>(mut v: ui.View<Msg>, w: f32) -> f32 { fit_window(w, v.width(), prim.PLACE_EDGE) }
 
 /// `w`, limited to a window `window` wide with a margin of `edge` on each side. Never negative.
 pub fn fit_window(w: f32, window: f32, edge: f32) -> f32 { std.f32.max(std.f32.min(w, window - edge * 2.0), 0.0) }

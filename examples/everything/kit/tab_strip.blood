@@ -37,7 +37,7 @@ pub struct Tab {
 
 /// The height of a tab, the padding on each side of its title, the widest its title can be, and the
 /// size of the slot at its end (which holds the status mark, or the close button on top of it).
-pub const TAB_H: f32 = H_CONTROL
+priv const TAB_H: f32 = H_CONTROL
 priv const TAB_PAD: f32 = SPACE_5
 priv const TAB_TITLE_MAX: f32 = 200.0
 priv const TAB_SLOT: f32 = H_XS

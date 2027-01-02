@@ -166,4 +166,4 @@ pub fn table_body(under: ui.Id, key: str) -> ui.Id { under.child(key).child("row
 ///
 /// `under`: The scope the table was drawn in.
 /// `key`: The key the table was given.
-pub fn table_list(under: ui.Id, key: str) -> ui.Id { table_body(under, key).child("body").child("list") }
+priv fn table_list(under: ui.Id, key: str) -> ui.Id { table_body(under, key).child("body").child("list") }

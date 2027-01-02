@@ -86,7 +86,7 @@ What is MarrowKit's own, and no app has to choose, is out of an app's way:
 
 | Was | Is | Edit |
 |---|---|---|
-| the package `chrome`, which came with the components | a part of `prim` | in `package.blood` take out the line of `chrome`, and give that of `prim` `allow_callbacks: ["prim_look_changed"]`; then copy `kit/run.blood` anew with `marrow add run --force`, or write `prim.System`, `prim.Watch` and `prim.Frame` for `chrome.Shell`, `chrome.Watch` and `chrome.Frame` in it |
+| the package `chrome`, which came with the components | a part of `prim` | in `package.blood` take out the line of `chrome`, and give that of `prim` `allow_callbacks: ["prim_look_changed"]`; then copy `kit/run.blood` anew with `marrow add context --force`, or write `prim.System`, `prim.Watch` and `prim.Frame` for `chrome.Shell`, `chrome.Watch` and `chrome.Frame` in it |
 | the package `snap`, which draws the pictures of MarrowKit's site | a tool of this repository | take its line out of `package.blood`; to read a window in a test there is `testing` |
 | `testing.assert_parity`, `run`, `scenarios`, `Scenario`, `Specimen`, `Bench`, `Pattern` | a test of this repository's own components | `p.assert_model(testing.Model {})` holds a window of yours to the same keyboard and pointer |
 | `edit` in the manifest of an app with components | nothing names it there | take its line out of `package.blood`, unless your code calls `edit.Editor` |

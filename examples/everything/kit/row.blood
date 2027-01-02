@@ -118,7 +118,7 @@ pub struct Row {
 /// ("Live · Alpha One, Beta") drops whole items from its end before anything is cut.
 /// `text`: the words.
 /// `font`: the face they are set in.
-pub fn fit_detail<Msg: std.Clone>(mut v: ui.View<Msg>, text: str, font: ui.Font, w: f32) -> str {
+priv fn fit_detail<Msg: std.Clone>(mut v: ui.View<Msg>, text: str, font: ui.Font, w: f32) -> str {
     if v.measure_text(text, font) <= w { return text.clone() }
     if text.contains("/") { return prim.ellipsize_middle(mut v, text, font, w) }
     let pieces: Vec<str> = []

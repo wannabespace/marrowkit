@@ -5,7 +5,7 @@ namespace marrow
 // it a command whole. FORM.md says the form.
 
 /// The version of this package, which --about gives.
-pub const VERSION: str = "0.1.0"
+const VERSION: str = "0.1.0"
 
 /// The form of ./marrow. It goes up only when a caller that knew the one before would be wrong.
 priv const FORM: u64 = 1
