@@ -38,10 +38,6 @@ pub struct TimeInputOpts {
     value: Option<Option<prim.Clock>> = .None
     /// What it is at first, while the root keeps it.
     start: Option<prim.Clock> = .None
-    /// The earliest and the latest it can be. Another shows it as wrong.
-    least: prim.Clock = prim.Clock { s: 0 }
-    /// The latest it can be.
-    most: prim.Clock = prim.Clock { s: 86399 }
     /// It has a part for seconds.
     seconds: bool = false
     /// What it holds is wrong: its border and its ring turn red.
@@ -57,7 +53,7 @@ pub struct TimeInputOpts {
 ///
 ///     time_input(mut v, "at", "Meeting time", r, t, start: .Some(prim.Clock.at(9, 30)))
 pub fn time_input<Msg: prim.Rooted + std.Clone>(mut v: ui.View<Msg>, key: str, name: str, r: prim.Root, t: Theme, o: TimeInputOpts = TimeInputOpts {}) {
-    let on = prim.MomentOn { units: prim.clock_units(r.dates.half, if o.seconds { .Second } else { .Minute }), days: prim.Days { today: prim.FIRST_DAY }, least: o.least.s, most: o.most.s }
+    let on = prim.MomentOn { units: prim.clock_units(r.dates.half, if o.seconds { .Second } else { .Minute }), days: prim.Days { today: prim.FIRST_DAY } }
     moment_box(mut v, key, name, on, if o.value is .Some(x) { .Some(prim.Value.val<Option<prim.Clock>>(x)) } else { .None }, prim.Value.val<Option<prim.Clock>>(o.start), o.refused, o.live, o.read_only, r, t)
 }
 
