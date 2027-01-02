@@ -61,6 +61,7 @@ What no page, example or app called is gone. The names marked * are still there 
 | `kit` | `title_text(mut v, key, text, t)` | `v.text` in a style of your own, then `v.describe_heading()` |
 | `kit` | `tab_rename(…)` | keep your copy of it, or draw `title_field` in the tab's place |
 | `kit` | `combobox_field`, `command_field`, `date_picker_field`, `moment_field`, `sidebar_edge`, `sidebar_side`, `sidebar_main`, `sidebar_scroll`, `sidebar_row` * | `r.part(key, part)` |
+| `kit` | `gap:` of `toolbar` and `button_group` | nothing: 2 points in a toolbar, which had 4 once it was given a size, and 4 in a group |
 | `kit` | `avatar_initials`, `hue_of`, `modal_over`, `markdown_held`, `drop_bar` * | nothing: the components call them |
 
 `marrow` reads a Mac's program by itself: `otool`, `vtool` and `lipo` are no longer asked for.
