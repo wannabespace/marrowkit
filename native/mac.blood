@@ -21,8 +21,8 @@ priv struct NsRect {
 /// The system calls of this package. An app gives them once, in `main`: `provide { native.Desk }`.
 /// Linux needs few of them, those between macOS's and Windows'; nothing a system runs reaches another's.
 pub extern service Desk {
-    priv fn get_class(name: std.ffi.CStr) -> u64 = "objc_getClass"
-    priv fn get_sel(name: std.ffi.CStr) -> u64 = "sel_registerName"
+    priv fn get_class(@ptr name: [u8]) -> u64 = "objc_getClass"
+    priv fn get_sel(@ptr name: [u8]) -> u64 = "sel_registerName"
     priv fn sel_name(sel: u64) -> Option<str> = "sel_getName"
     priv fn class_of(obj: u64) -> u64 = "object_getClass"
     priv fn new_class(parent: u64, name: std.ffi.CStr, extra: u64) -> u64 = "objc_allocateClassPair"
@@ -228,13 +228,20 @@ pub extern service Desk {
 // Each way in asks `std.os.target() is .MacOs` in its own `if`. Blood reads that while it builds, and
 // leaves these calls out of a program for another system.
 
+// The names are ended by a zero in a place of their own, not in an arena: a turn asks for dozens of them, and an arena is
+// memory asked of macOS and given back each time.
+
 /// The class called `name`, or 0.
 priv fn class(name: str) -> u64 needs { Desk } {
-    provide { std.mem.Arena } { Desk.get_class(std.ffi.CStr.from_str(name) ?? c"NSObject") }
+    let (at, n): ([u8; 160], u64) = ([0; 160], name.len())
+    for i in 0..n { at[i] = name.byte(i) }
+    Desk.get_class(at)
 }
 
 priv fn sel(name: str) -> u64 needs { Desk } {
-    provide { std.mem.Arena } { Desk.get_sel(std.ffi.CStr.from_str(name) ?? c"self") }
+    let (at, n): ([u8; 160], u64) = ([0; 160], name.len())
+    for i in 0..n { at[i] = name.byte(i) }
+    Desk.get_sel(at)
 }
 
 /// Up to four whole numbers or objects, and a point, a size or a rectangle.
