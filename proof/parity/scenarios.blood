@@ -1,4 +1,4 @@
-namespace testing
+namespace parity
 
 // The table itself. What an item, a trigger or a field is called on each bench is its specimen's; an
 // item here is a place. Every bench begins with its second item chosen, where one can be. The
@@ -20,7 +20,7 @@ priv fn did(what: str) -> Expect { Expect.Did { what: what.clone() } }
 priv fn sent(why: prim.Why) -> Expect { Expect.Sent { why } }
 
 /// Every behaviour, the plan's step that brings it where it is still to come.
-pub fn scenarios() -> Vec<Scenario> {
+fn scenarios() -> Vec<Scenario> {
     let groups: Vec<Pattern> = [.Radio, .Segments, .Tabs, .Toggles]
     let menus: Vec<Pattern> = [.Menu, .Select]
     let lists: Vec<Pattern> = [.Menu, .Select]

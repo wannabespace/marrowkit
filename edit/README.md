@@ -11,5 +11,3 @@ test "the README's draft" {
     assert e.text == "make it **bold**" && e.undo() && e.text == "make it bold"
 }
 ```
-
-[The rest of it](../docs/EDIT.md)

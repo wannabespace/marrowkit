@@ -700,7 +700,7 @@ priv fn document(body: html.Html, options: Options, scheme: str) -> html.Html {
     b.raw_trusted(scheme)
     b.raw_trusted("\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">")
     b.element("title", [], options.title)
-    b.raw_trusted("<style>body{margin:0}@media (prefers-color-scheme:light){.snap-dark{display:none}}@media (prefers-color-scheme:dark){.snap-light{display:none}}")
+    b.raw_trusted("<style>body{margin:0}")
     b.raw_trusted(sheet(options))
     b.raw_trusted("</style></head><body><main>")
     b.html(body)
@@ -711,17 +711,4 @@ priv fn document(body: html.Html, options: Options, scheme: str) -> html.Html {
 /// One frame of a scene as a whole static HTML document.
 fn page<Msg>(scene: ui.Scene<Msg>, options: Options) -> html.Html {
     document(boxed(scene, options), options, if options.theme is ui.tokens.Theme.Light { "light" } else { "dark" })
-}
-
-/// A whole document holding the same view twice, a scene drawn dark and one drawn light (each
-/// encoded with its own theme, whatever `options.theme` says): the reader's system shows the one
-/// that fits it, and hides the other from sight and from a screen reader.
-fn page_pair<Msg>(dark: ui.Scene<Msg>, light: ui.Scene<Msg>, options: Options) -> html.Html {
-    let b = html.Buffer.new()
-    b.raw_trusted("<div class=\"snap-dark\">")
-    b.html(boxed(dark, Options { theme: ui.tokens.Theme.Dark, ..options.clone() }))
-    b.raw_trusted("</div><div class=\"snap-light\">")
-    b.html(boxed(light, Options { theme: ui.tokens.Theme.Light, ..options.clone() }))
-    b.raw_trusted("</div>")
-    document(b.finish(), options, "light dark")
 }

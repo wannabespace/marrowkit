@@ -61,9 +61,9 @@ go. `caps` is what the app lets a package touch, and `allow_ffi` that it, or wha
 | [native](../native) | menus, notifications, secrets, files and the rest an app has of the system | `std` |
 | [updater](../updater) | an app that updates itself | `std` |
 | [marrow](../marrow) | an app built, signed, notarized and packaged | `std`, `updater`, `binfmt`, `tar` |
-| [kit](../kit), copied | the components, in two themes | `ui`, `motion`, `md`, `async`, `prim`, `edit`, `hotkeys`, and native for a context menu |
+| [kit](../kit), copied | the components, in two themes | `ui`, `motion`, `md`, `async`, `prim`, `hotkeys`, and native for a context menu |
 
-`edit`, `chrome` and `devtools` are not for picking: they come with the components. Nor is `snap`, which draws MarrowKit's own pictures.
+`edit` holds the text of `prim`'s fields, and comes with it.
 
 A package names only what its row lists. `router`, `async` and `form` run on a server or in a terminal program as they are.
 
@@ -71,13 +71,12 @@ A package names only what its row lists. `router`, `async` and `form` run on a s
 
 - **Young.** Blood changes quickly and MarrowKit changes with it: until both reach 1.0, any release may break an API. An app keeps the versions it pins until you update them; [CHANGELOG.md](../CHANGELOG.md) says what to edit.
 - **What has been used for real.** One application runs on `edit`, `prim`, part of the kit and one-entry `router.History`, and
-  is released and updated with `marrow` and `updater`. Route patterns, guards, `async`, `form`, `hotkeys`, `snap` and the
+  is released and updated with `marrow` and `updater`. Route patterns, guards, `async`, `form`, `hotkeys` and the
   kit's newer components have been used by tests and the examples only.
 - **Looks are not tested.** Tests open no window: how a component looks on a screen is for your eye.
-- **`hotkeys`, `prim`, `testing`, `snap` and `devtools` read parts of `ui` that it does not promise.** An upgrade of Blood can break them; each package's document says
+- **`hotkeys`, `prim`, `testing` and `devtools` read parts of `ui` that it does not promise.** An upgrade of Blood can break them; each package's document says
   what is read.
 - **The kit's `run` owns the window's loop.** An app with a loop of its own connects `prim` by hand: a value, a call in `draw`, one
   after each frame, one in `updater`. [How](PRIM.md).
 - **Package names are short.** An app cannot also depend on another package called `router`, `async`, `form`, `edit`, `hotkeys`, `prim`,
-  `testing`, `snap`, `devtools`, `native`, `updater` or `marrow`.
-- **`snap`'s frame is a picture**: nothing on it presses. [What it cannot show](SNAP.md).
+  `testing`, `devtools`, `native`, `updater` or `marrow`.

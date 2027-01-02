@@ -1,0 +1,27 @@
+namespace tasks
+
+// The gallery, held to the interaction model.
+
+/// The gallery alone, as a window of its own.
+@derive(Copy, Eq)
+struct Shelf { dark: bool = true }
+
+fn draw_shelf(s: Shelf, mut v: ui.View<Tap>) {
+    let t = if s.dark { Theme.dark() } else { Theme.light() }
+    v.col("page", ui.Box {
+        w: .Fill,
+        h: .Fill,
+        pad: ui.Insets.all(SPACE_8),
+        style: v.style(ui.Style { bg: .Some(t.paper) }),
+    }) { mut v => gallery_screen(mut v, prim.Root {}, t) }
+}
+
+impl ui.App<Tap> for Shelf {
+    fn draw(s: Shelf, mut v: ui.View<Tap>) { draw_shelf(s, mut v) }
+    fn on(mut _s: Shelf, _msg: Tap, mut _cmds: ui.Cmds<Tap>) {}
+}
+
+test "every component of the gallery answers the keyboard and the pointer as people expect" {
+    let p = testing.open(Shelf {}, 640.0, 3700.0)
+    p.assert_model(testing.Model { drags: [ui.key("page").child("gallery").child("title-bar").child("grip"), crumb_more(ui.key("page").child("gallery"), "breadcrumb"), table_body(ui.key("page").child("gallery"), "table"), calendar_days(ui.key("page").child("gallery"), "calendar"), ui.key("page").child("gallery").child("dock"), ui.key("page").child("gallery").child("copies"), ui.key("page").child("gallery").child("lists"), ui.key("page").child("gallery").child("width"), ui.key("page").child("gallery").child("markdown"), textarea_field(ui.key("page").child("gallery"), "textarea"), ui.key("page").child("gallery").child("segmented"), slider_thumb(ui.key("page").child("gallery"), "slider", 0), slider_thumb(ui.key("page").child("gallery"), "slider-range", 0), slider_thumb(ui.key("page").child("gallery"), "slider-range", 1)] })
+}

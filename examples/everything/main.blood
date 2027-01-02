@@ -9,7 +9,7 @@ pub const WINDOW: u64 = 0
 
 pub fn main() -> u8 {
     // Asked for its static page or whether it is packed, it opens no window (below).
-    provide { std.sys.Host } { if asked() is .Some(code) { return code } }
+    provide { std.sys.Host } { if where_asked() is .Some(code) { return code } }
     provide { std.sys.Host, std.sys.Threads.Live, native.Desk } {
         // A second copy hands over what it was opened with, and ends.
         if !native.first(ID) { return 0 }
@@ -58,13 +58,6 @@ priv fn tray_icon() -> str needs { std.sys.Host } {
     let from = std.sys.Env.var("PWD") ?? "."
     let here = try { std.sys.Fs.exists("$from/tray.png")? } catch { std.sys.IoError { .. } => false }
     if here { "$from/tray.png" } else { "$from/examples/everything/tray.png" }
-}
-
-/// With `--site <folder>` it writes its first frame as a static page (site.blood), with `--where`
-/// it says whether it is packed; an app needs neither.
-priv fn asked() -> Option<u8> needs { std.sys.Host } {
-    if site_asked() is .Some(code) { return .Some(code) }
-    where_asked()
 }
 
 /// With --where it prints whether it runs from its bundle, and opens no window: how a build is checked.

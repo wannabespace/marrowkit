@@ -11,10 +11,10 @@ import { SHARED, templates } from "./templates.ts"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 const read = (path: string) => readFileSync(join(root, path), "utf8")
-/** The templates as apps in the folder `to`. */
-export function apps(to: string) {
+/** The templates as apps in the folder `to`, and beside this tree's packages those of `more`. */
+export function apps(to: string, ...more: string[]) {
   const all = contents(), index = all.get("index")!.toString().split("\n").map((l) => l.split(" "))
-  const packages = [...read("workspace.blood").split("grants:")[0].matchAll(/"(\w+)"/g)].map((m) => m[1]).filter((p) => p !== "all" && p !== "seal")
+  const packages = [...read("workspace.blood").split("grants:")[0].matchAll(/"(\w+)"/g)].map((m) => m[1]).filter((p) => p !== "all" && p !== "seal").concat(more)
   for (const p of packages) cpSync(join(root, p), join(to, p), { recursive: true, filter: (f) => !f.endsWith("_tests.blood") && !f.endsWith("/.blood") })
   const put = (path: string, text: string) => { mkdirSync(dirname(join(to, path)), { recursive: true }); writeFileSync(join(to, path), text) }
   for (const { name, title } of templates) {

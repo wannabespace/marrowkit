@@ -8,7 +8,6 @@ test "every package goes by its own name beside the others" {
     assert hotkeys.text([hotkeys.ch('k', cmd: true)]) == "cmd+k"
     assert prim.Root {}.caret_on()
     assert testing.WARM > 0
-    assert snap.file_of("out", "/docs") == .Some("out/docs/index.html")
     assert devtools.ms(1400000) == "1.4 ms"
     assert native.idle<u8>("com.example.a").id == "com.example.a"
     assert updater.earlier("2026-01-01T00:00:00Z", "2026-01-02T00:00:00Z") && marrow.VERSION == VERSION

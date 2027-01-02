@@ -1,9 +1,0 @@
-namespace everything
-
-test "the page is written, with the sections in it and no script" {
-    provide { std.sys.MemFs } {
-        write_site("dist")?
-        let page = std.sys.Fs.read_text("dist/index.html")?
-        assert page.contains("<title>Everything</title>") && page.contains("Button") && page.contains("Radio group") && !page.contains("<script")
-    }
-}

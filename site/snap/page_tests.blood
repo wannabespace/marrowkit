@@ -294,15 +294,6 @@ test "the theme inks what has no ink of its own" {
     assert !light.contains("color:#f4f4f5\">Hello") && light.contains(">Hello</div>") && light.contains("color-scheme:light")
 }
 
-test "a pair holds both and lets the system pick" {
-    let scene = shot(.Plain)
-    let pair = page_pair(scene, scene, Options { title: "Both" }).into_str()
-    assert pair.contains("color-scheme:light dark") && count(pair, "<style>") == 1
-    assert pair.contains("@media (prefers-color-scheme:light){.snap-dark{display:none}}")
-    assert at(pair, "<div class=\"snap-dark\">") < at(pair, "<div class=\"snap-light\">")
-    assert count(pair, ">Hello</div>") == 2 && count(pair, "color:#f4f4f5\">Hello") == 1
-}
-
 test "cropping ends the page at the lowest thing painted" {
     let scene = still(Shows.Plain, 200.0, 300.0, ui.OutlineText {}, bare)
     assert fragment(scene, Options {}).into_str().contains("<div class=\"snap\" style=\"width:200px;height:300px;\">")

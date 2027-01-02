@@ -1,9 +1,0 @@
-namespace panes
-
-test "the page is written, with the panes in it and no script" {
-    provide { std.sys.MemFs } {
-        write_site("dist")?
-        let page = std.sys.Fs.read_text("dist/index.html")?
-        assert page.contains("<title>Panes</title>") && page.contains("Start here") && page.contains("Splits") && !page.contains("<script")
-    }
-}

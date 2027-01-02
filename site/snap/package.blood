@@ -1,7 +1,7 @@
 Package {
     name: "snap"
     version: "0.1.0"
-    deps: [Dep { name: "router" }, Dep {
+    deps: [Dep {
         name: "ui",
         source: .Blood,
         allow_ffi: true,

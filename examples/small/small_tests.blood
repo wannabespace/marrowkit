@@ -17,15 +17,6 @@ test "Add counts" {
 }
 // end
 
-test "a window is a web page" {
-    // sample: picture
-    let window = snap.still(App {}, 320.0, 200.0, snap.mono_text(), draw)
-
-    let page = snap.page(window, snap.Options { title: "Counter", font: snap.MONO })
-    // end
-    assert page.as_str().contains("Count 0")
-}
-
 // sample: model
 test "every control answers the keyboard and the pointer" {
     let page = testing.open(App {}, 320.0, 200.0)

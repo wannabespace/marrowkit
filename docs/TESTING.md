@@ -123,20 +123,6 @@ Which rules a view can break: one-stop, tab-order, press-ring, gives-back and le
 Tab-ring, blur and disabled are what `prim` and `ui` do for every view; they are held so that a
 change below is caught.
 
-## The table of behaviours
-
-What a component does by hand and by keyboard is written once, as data (`scenarios.blood`): "a menu opened by
-Enter has its first item lit and the keyboard", "an arrow in a radio group picks, and Tab leaves it whole".
-`testing.assert_parity(patterns, specimens, bench)` runs every scenario of a pattern on every component of it:
-
-- a **specimen** is a component told by its words: `Specimen { name: "select", of: [.Select], trigger: "Action", items: […], panel }`;
-- a **bench** is an app of yours that draws the one asked for between a "Before" and an "After" button, and gives
-  `prim.Root` its frames as your window's loop does (the trait `Bench`);
-- a scenario that does not hold yet says so in `todo`, and fails the test once it does, so the word is taken out.
-
-`testing.run` does the same for a table of your own. The kit's bench is
-[examples/tasks/specimens_tests.blood](../examples/tasks/specimens_tests.blood).
-
 ## Tests that keep their own scene
 
 `testing.drawn(state, w, h, testing.WARM, |s, mut v| draw(s, mut v))` returns a scene;

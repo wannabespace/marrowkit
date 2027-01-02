@@ -50,7 +50,7 @@ async function opens(bundle: string, program: string, wide: number) {
 
 async function released(app: string, name: string, program: string, wide: number) {
   const lock = read(join(app, "package.lock"))
-  same("nothing of the kit is fetched but marrow, and updater, which it stands on", ["marrowkit", "prim", "async", "form", "hotkeys", "router", "snap", "testing", "edit", "native"].filter((p) => new RegExp('name: "' + p + '"').test(lock)), [])
+  same("nothing of the kit is fetched but marrow, and updater, which it stands on", ["marrowkit", "prim", "async", "form", "hotkeys", "router", "testing", "edit", "native"].filter((p) => new RegExp('name: "' + p + '"').test(lock)), [])
   holds("the lock names marrow", /name: "marrow"/.test(lock), lock)
   holds("doctor sees its window", run(["./marrow", "doctor", "--json"], app, env).trim().endsWith('{"ok": true, "kind": "window"}'))
   run(["./marrow", "build"], app, env)

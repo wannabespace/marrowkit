@@ -37,7 +37,7 @@ const cases: Record<string, [string, string]> = {
 for (const [name, [from, to]] of Object.entries(cases)) test("Blood is laid out: " + name, () => expect(format(from)).toBe(to))
 
 test("every Blood file of the repository is the same code laid out, and laid out again nothing moves", () => {
-  const all = files("kit", "examples", "prim", "router", "async", "form", "edit", "hotkeys", "testing", "snap", "marrow", "updater", "native", "site/desk").filter((f) => f.endsWith(".blood"))
+  const all = files("kit", "examples", "prim", "router", "async", "form", "edit", "hotkeys", "testing", "site/snap", "marrow", "updater", "native", "site/desk").filter((f) => f.endsWith(".blood"))
   expect(all.length).toBeGreaterThan(200)
   const same = (t: string) => tokens(t).map((k) => k.s)
   let over = 0, lines = 0

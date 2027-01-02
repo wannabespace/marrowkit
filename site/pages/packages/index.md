@@ -36,4 +36,4 @@ Any Blood app will do; it needs nothing of MarrowKit first.
 - **Looks are not tested.** Tests open no window: how a component looks on a screen is for your eye.
 - **A new Blood can break `hotkeys`, `prim`, `testing` and `devtools`.** They read parts of Blood's `ui` that it does not promise.
 - **The components' `run` owns the window's loop.** An app with a loop of its own connects `prim` by hand: [how](/packages/prim#connecting-it).
-- **Names are taken.** An app cannot also depend on another package called `router`, `async`, `form`, `edit`, `hotkeys`, `prim`, `testing`, `snap`, `devtools`, `native`, `updater` or `marrow`.
+- **Names are taken.** An app cannot also depend on another package called `router`, `async`, `form`, `edit`, `hotkeys`, `prim`, `testing`, `devtools`, `native`, `updater` or `marrow`.

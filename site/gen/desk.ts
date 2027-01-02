@@ -31,7 +31,7 @@ type Drawn = { sum: string; schema: Rule; style: string; inks: Ink[]; frames: Fr
 export type Key = { key: string; does: string; keys: string[]; sends: string[] }
 
 const FILE = "site/drawn.json.gz"
-const PACKAGES = ["router", "async", "edit", "hotkeys", "native", "prim", "testing", "snap", "devtools"]
+const PACKAGES = ["router", "async", "edit", "hotkeys", "native", "prim", "testing", "site/snap", "devtools"]
 /** The steps of the path whose app its pages show. */
 const STEPS = ["3-components", "6-screens"]
 /** The widest frame that stands on a page with nothing to scroll. */
@@ -59,7 +59,7 @@ export function draw(): Drawn {
   cpSync(join(root, "package.lock"), join(tree, "package.lock"))
   // The app as it is but for its window and what ships it; testing, which only its tests need, is a dependency here.
   for (const f of files("site/desk")) cpSync(join(root, f), join(app, f.split("/").at(-1)!))
-  writeFileSync(join(app, "package.blood"), read("examples/tasks/package.blood").replace(/ *test_deps: .*\n/, "").replace(/ *Dep \{ name: "(marrow|updater)".* \}\n/g, "").replace("deps: [", 'deps: [\n        Dep { name: "testing" }'))
+  writeFileSync(join(app, "package.blood"), read("examples/tasks/package.blood").replace(/ *test_deps: .*\n/, "").replace(/ *Dep \{ name: "(marrow|updater)".* \}\n/g, "").replace("deps: [", 'deps: [\n        Dep { name: "testing" }\n        Dep { name: "snap" }'))
   const names = [...read("site/desk/shown.blood").matchAll(/^ +"([a-z-]+)" => (?:show|part)_/gm)].map((m) => m[1])
   const asked = Object.entries(keys).flatMap(([name, rows]) => rows.map((r) => ({ name, ...r })))
   mkdirSync(out, { recursive: true })
@@ -115,7 +115,7 @@ function walked(tree: string, step: string): Shot[] {
 /** The templates of `marrow new` as they open, in the sizes given (a width and a height each), or in that of their window, no wider than a page's column. */
 export function opened(tree: string, sizes: number[] = []) {
   rmSync(tree, { recursive: true, force: true })
-  apps(tree)
+  apps(tree, "site/snap")
   return templates.map(({ name, source }) => {
     const app = join(tree, name), to = join(tree, name + ".json"), pkg = name.replaceAll("-", "_"), main = readFileSync(join(app, "main.blood"), "utf8")
     // The app as it is, but for its window.

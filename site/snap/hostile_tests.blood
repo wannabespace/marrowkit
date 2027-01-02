@@ -166,7 +166,7 @@ test "no option leaves its element, its attribute or its rule" {
             icons: [Icon { name: "Hello", path: bad.clone() }],
             faces: [Face { slot: ui.FACE_USER, family: bad.clone() }],
         }
-        for h in [page(scene, given).into_str(), page_pair(scene, scene, given).into_str()] {
+        for h in [page(scene, given).into_str(), fragment(scene, given).into_str()] {
             assert flaw(h) == ""
             assert h.split("</style").len() == 2
         }

@@ -1,0 +1,10 @@
+Package {
+    name: "parity"
+    version: "0.1.0"
+    deps: [Dep { name: "prim", allow_ffi: true }, Dep { name: "testing", allow_ffi: true }, Dep {
+        name: "ui",
+        source: .Blood,
+        allow_ffi: true,
+        allow_callbacks: ["blood_ui_live_relayout_cb"],
+    }]
+}

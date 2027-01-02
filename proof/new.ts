@@ -30,7 +30,7 @@ const add = (...words: string[]) => ran(["./marrow", "add", ...words], app, { ..
 const kit = () => readdirSync(join(app, "kit")).sort().map((f) => [f, at("kit/" + f)])
 const list = add()
 holds("with no name it lists them", list.code === 0 && /^  table {2,}Rows in columns/m.test(list.out) && /^\* button +Six kinds/m.test(list.out), list.out)
-holds("no library is in the list, only how one is added", !/^. (edit|snap|router|prim|native) /m.test(list.out) && list.out.includes("blood pkg add"), list.out)
+holds("no library is in the list, only how one is added", !/^. (edit|router|prim|native) /m.test(list.out) && list.out.includes("blood pkg add"), list.out)
 holds("the table is new", !existsSync(join(app, "kit/table.blood")))
 const added = add("dialog", "table")
 holds("two are added", added.code === 0 && at("kit/table.blood").startsWith("namespace my_notes\n") && added.out.includes("https://marrowkit.com/components/table"), added.out)

@@ -5,15 +5,12 @@ Package {
     deps: [
         Dep { name: "native", caps: [.Fs, .Process, .Env, .Net, .Clock, .Random], allow_ffi: true }
         Dep { name: "async" }
-        Dep { name: "edit" }
         Dep { name: "hotkeys", allow_ffi: true }
         Dep { name: "prim", allow_ffi: true }
-        Dep { name: "snap" }
         Dep { name: "devtools", allow_ffi: true }
         Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }
         Dep { name: "ui.app", source: .Blood, allow_ffi: true }
         Dep { name: "motion", source: .Blood }
-        Dep { name: "html", source: .Blood }
         Dep { name: "md", source: .Blood }
     ]
     test_deps: [Dep { name: "testing" }]

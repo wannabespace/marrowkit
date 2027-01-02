@@ -1,4 +1,4 @@
-namespace testing
+namespace parity
 
 // The runner of the table on a bench of `ui` alone: it catches what does not hold, a todo that does,
 // and a component that is not there.
@@ -49,7 +49,7 @@ impl Bench<Tm> for Trio {
     fn ring(s: Trio) -> ui.Id { s.root.ring }
 }
 
-priv fn trio(_name: str, _from: str) -> Page<Trio, Tm> { open(Trio {}, 320.0, 300.0) }
+priv fn trio(_name: str, _from: str) -> testing.Page<Trio, Tm> { testing.open(Trio {}, 320.0, 300.0) }
 
 priv fn tried(move s: Scenario) -> Parity {
     let one = Specimen { name: "trio", of: [.Radio], items: ["Item 0", "Item 1", "Item 2"] }

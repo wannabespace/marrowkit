@@ -1,5 +1,5 @@
 Workspace {
-    members: ["all", "async", "boot", "devtools", "edit", "form", "hotkeys", "marrow", "native", "prim", "testing", "router", "seal", "snap", "updater", "examples/tasks", "examples/panes", "examples/everything", "examples/small", "examples/first", "examples/server", "examples/windows", "proof/titlebar", "proof/desk"]
+    members: ["all", "async", "boot", "devtools", "edit", "form", "hotkeys", "marrow", "native", "prim", "testing", "router", "seal", "site/snap", "updater", "examples/tasks", "examples/panes", "examples/everything", "examples/small", "examples/first", "examples/server", "examples/windows", "proof/titlebar", "proof/desk", "proof/parity"]
     toolchain: "0.0.30"
     grants: [
         Grant { via: ["http", "schedule"], source: .Blood, caps: [.Clock] }

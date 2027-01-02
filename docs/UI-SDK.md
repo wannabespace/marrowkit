@@ -164,7 +164,7 @@ image viewer, the question card. They keep their behaviour.
 
 ## 4. How it is held
 
-`testing/parity.blood` has the patterns and the runner, `testing/scenarios.blood` the table of what a person does and what must
+`proof/parity/parity.blood` has the patterns and the runner, `proof/parity/scenarios.blood` the table of what a person does and what must
 come of it, `examples/tasks/specimens_tests.blood` one specimen a component, wired as an app would, between two buttons. What
 is open, lit, chosen and valued is read from what a screen reader is given, so a scenario fails when a role or a state is wrong
 though the picture is right. `check.sh` fails while a component that takes a message is not on that bench, or in its list of

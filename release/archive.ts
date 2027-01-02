@@ -17,9 +17,7 @@ const root = fileURLToPath(new URL("..", import.meta.url))
 const read = (path: string) => readFileSync(join(root, path), "utf8")
 
 /** The packages an app may take, in the order it takes them: Blood's that the kit is made with, then MarrowKit's. */
-const PACKAGES = ["motion", "md", ...LAYERED.filter((n) => n !== "prim" && n !== "testing" && n !== "snap"), "prim", "testing", "snap"]
-/** Those the kit and MarrowKit's own proofs stand on, which are not offered in the list. */
-const UNLISTED = ["edit", "snap"]
+const PACKAGES = ["motion", "md", ...LAYERED.filter((n) => n !== "prim" && n !== "testing" && n !== "edit"), "prim", "testing"]
 /** What an app lets a package reach, as all/package.blood has it. */
 const caps = (name: string) => new RegExp(`name: "${name}"[^\\n]*caps: \\[([^\\]]*)\\]`).exec(read("all/package.blood"))?.[1].replace(/[. ]/g, "") || "-"
 
@@ -82,7 +80,7 @@ export function contents(): Map<string, Buffer> {
   for (const f of kit) lines.push(`file ${f} ${needs.get(f)!.join(",") || "-"} ${PACKAGES.filter((p) => new RegExp(`(?<![\\w.])${p}\\.`).test(bare(read("kit/" + f)))).join(",") || "-"}`)
   for (const name of PACKAGES) {
     const ours = LAYERED.includes(name), line = layers.flatMap((l) => l.parts).find((p) => p.code === name)?.line ?? (ours ? "inner: what others of MarrowKit stand on" : "Blood's own")
-    lines.push(`package ${name} ${ours ? "kit" : "blood"} ${caps(name)} ${[name === "testing" && "test", UNLISTED.includes(name) && "unlisted", ours && draws(name) && "window", ...(ours ? [...allows(name), ...first(name).map((n) => "after:" + n)] : [])].filter(Boolean).join(",") || "-"} ${line}`)
+    lines.push(`package ${name} ${ours ? "kit" : "blood"} ${caps(name)} ${[name === "testing" && "test", ours && draws(name) && "window", ...(ours ? [...allows(name), ...first(name).map((n) => "after:" + n)] : [])].filter(Boolean).join(",") || "-"} ${line}`)
   }
   const shared = SHARED.map((f) => read("templates/" + f))
   for (const { name, line, source } of templates) {

@@ -11,7 +11,7 @@ const all = [...read("workspace.blood").split("grants:")[0].matchAll(/"(\w+)"/g)
 /** Those an app may fetch. marrow is a command, with a page of its own. */
 export const PACKAGES = all.filter((n) => n !== "marrow")
 /** Those only MarrowKit itself stands on: they have no page. */
-const INNER = ["edit", "snap", "devtools"]
+const INNER = ["edit", "devtools"]
 /** Those an app's author calls. */
 export const OFFERED = PACKAGES.filter((n) => !INNER.includes(n))
 const pkg = (code: string, line: string) => ({ name: code, code, to: "/packages/" + code, line })

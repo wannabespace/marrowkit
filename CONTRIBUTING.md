@@ -19,9 +19,9 @@ the workflow in `.github` is started by hand. While you work, `blood test router
 | `examples/tasks`, `examples/panes` | two apps, each with its own copy of the kit |
 | `examples/everything` | every component and every call of `native` on one screen, a numbered section each; a file added to `kit/` gets a section there |
 | `templates/` | what `marrow new` begins an app from, a file each; `release/templates.ts` names them for the command and the site, and `node release/apps.ts <folder>` makes them apps to check, test and run |
-| `proof/` | what takes more than one program to prove: a new app and its components, an app of every template, a release, an update, an app with none of the kit, the install page as it is written |
+| `proof/` | what takes more than one program to prove: a new app and its components, an app of every template, a release, an update, an app with none of the kit, the install page as it is written; `parity/`, what each kind of control does by hand and by keyboard, which every component of the kit is run through |
 | `release/` | the archive an app's components come from |
-| `site/` | the documentation: `pages/` is written, the rest is read from the source at each build |
+| `site/` | the documentation: `pages/` is written, the rest is read from the source at each build; `snap/` draws a window as HTML for it |
 
 | After changing | Run |
 |---|---|
@@ -40,8 +40,8 @@ the workflow in `.github` is started by hand. While you work, `blood test router
 ## Rules a change keeps
 
 1. **A package names nothing above it.** The order is `router`, `async`, `form`, `native`, `updater` (`std` only), `marrow` (over `updater`), `edit`
-   (`ui.doc`), `hotkeys` (`ui`), `prim` (`ui`, `ui.authority`, `ui.doc`, `edit`, `hotkeys`), `testing` (`ui`, `prim`), `snap` (`ui`, `ui.tokens`, `html`, `router`), `devtools` (`ui`, `prim`), then
-   the kit (`ui`, `motion`, `md`, `async`, `prim`, `edit`, `hotkeys`, `devtools`). `prim` has no ink, font or radius of its
+   (`ui.doc`), `hotkeys` (`ui`), `prim` (`ui`, `ui.authority`, `ui.doc`, `edit`, `hotkeys`), `testing` (`ui`, `prim`), `devtools` (`ui`, `prim`), then
+   the kit (`ui`, `motion`, `md`, `async`, `prim`, `hotkeys`, `devtools`). `prim` has no ink, font or radius of its
    own: a look is the kit's.
 2. **A sibling is named, never pathed.** `Dep { name: "edit" }`, with no `source`: Blood refuses
    a fetched package whose dependency is a path.

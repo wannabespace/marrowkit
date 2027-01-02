@@ -6,8 +6,6 @@ namespace tasks
 pub const ID: str = "com.example.marrowkit-tasks"
 
 pub fn main() -> u8 {
-    // With `--site <folder>` it writes static pages and opens no window (site.blood).
-    provide { std.sys.Host } { if site_asked() is .Some(code) { return code } }
     // An update is this program too, started again for a while (updater).
     provide { std.sys.Host } { if updater.asked() { return updater.run() } }
     provide { Desktop, std.sys.Host, std.sys.Threads.Live } {

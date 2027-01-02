@@ -70,13 +70,12 @@ function Setup {
   Get-Command clang, lld-link | Select-Object Source | Out-Host
 }
 
-$libraries = 'router', 'async', 'form', 'hotkeys', 'edit', 'prim', 'testing', 'snap', 'devtools', 'native', 'updater', 'marrow', 'all'
+$libraries = 'router', 'async', 'form', 'hotkeys', 'edit', 'prim', 'testing', 'devtools', 'native', 'updater', 'marrow', 'all'
 
 function Libraries {
   Step 'fetch' { blood pkg fetch }
   Step 'check' { blood check }
   foreach ($l in $libraries) { Step "test $l" { blood test $l --timeout=300 } }
-  Skip 'snap: a link in the way of a page' 'Blood makes no link on Windows: anomalyco/blood#1471'
 }
 
 function Examples {
@@ -91,7 +90,6 @@ function Window {
   Step 'fetch' { blood pkg fetch }
   $exe = Join-Path $out 'everything.exe'
   Step 'build' { blood build examples/everything -o $exe }
-  Step 'its static page' { & $exe --site (Join-Path $out 'site'); if (-not (Test-Path (Join-Path $out 'site/index.html'))) { throw 'no page' } }
   Step 'drawn with no window' { & $exe --headless-render (Join-Path $out 'headless.png') --frames 30 }
   foreach ($look in 'light', 'dark') { OnScreen $exe $look }
   Step 'what it links' { & (Get-ChildItem "$env:VCToolsInstallDir/bin/Hostx64/x64/dumpbin.exe") /nologo /dependents $exe }
