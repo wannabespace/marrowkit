@@ -3,4 +3,4 @@ namespace marrow
 // Written by release/archive.ts, which makes the archive this is the sum of.
 
 /// The SHA-256 of the archive `marrow new` and `marrow add` copy from.
-const KIT_SUM: str = "bbd78ce4e8636cd1091bdfba9ef1ef79c6038f0d507dc16972c8d0007bce11d2"
+const KIT_SUM: str = "194ecc9523fb21a4e1d06111cf1bd03224252fc27eebf870aee7e04b4e84cce4"
