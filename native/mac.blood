@@ -72,6 +72,8 @@ pub extern service Desk {
     priv fn pipe(@ptr mut ends: [i32], flags: i32) -> i32 = "pipe2"
     priv fn read(fd: i32, mut into: [u8]) -> i64 = "read"
     // A socket or a clock is kept as its number, since an app's state can hold no more than that (`std.os.Fd` is linear).
+    priv fn carried(obj: u64, key: u64) -> u64 = "objc_getAssociatedObject"
+    priv fn carry(obj: u64, key: u64, what: u64, how: u64) = "objc_setAssociatedObject"
     priv fn shut(fd: i32) -> i32 = "close"
     priv fn give(fd: i32, bytes: [u8], flags: i32) -> i64 fails { std.os.Errno } = "send"
     priv fn take(fd: i32, mut into: [u8], flags: i32) -> i64 fails { std.os.Errno } = "recv"
@@ -312,6 +314,10 @@ priv fn keep(name: str, obj: u64) needs { Desk } {
 }
 priv fn store() -> u64 needs { Desk } { msg(msg(class("NSThread"), "mainThread"), "threadDictionary") }
 
+/// What an object carries for this package under `name`, 0 for nothing. It goes with the object.
+priv fn has(obj: u64, name: str) -> u64 needs { Desk } { Desk.carried(obj, sel(name)) }
+priv fn give(obj: u64, name: str, what: u64) needs { Desk } { Desk.carry(obj, sel(name), what, 1) }
+
 /// What macOS told and `turn` has not read yet. Each is an array: a name, then two objects.
 priv fn told_list() -> u64 needs { Desk } {
     let had = kept("told")
@@ -409,7 +415,8 @@ priv fn method(this: u64, name: str, a: u64, b: u64, c: u64) -> u64 needs { Desk
         // An item of the app's in one of macOS's own menus is asked about as the menu opens.
         "validateMenuItem:" => return if text_of(msg(a, "representedObject")).ends_with(OFF) { 0 } else { 1 }
         "pressed:" => tray_pressed()
-        // The window's loop is woken too: how a window is can be drawn in it.
+        // The window's loop is woken too: how a window is can be drawn in it. `ui` shows a window under a budget of no memory, and
+        // macOS tells of it meanwhile, so neither takes any.
         "windowChanged:" => { place_lights(msg(a, "object")); wake() }
         "news:" => write_down("news", msg(a, "name"))
         "launched:" => mac_hear_opened()

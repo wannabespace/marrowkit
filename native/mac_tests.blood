@@ -45,7 +45,7 @@ test "a window is what was said of it, and its buttons stay where they were put"
             let at = mac_frame(w, .None)
             assert at == Frame { x: .Some(100.0), y: .Some(200.0), w: 700.0, h: 500.0 }
             mac_look(w, Window {}, want)
-            assert msg(w, "level") == 0 && !yes(w, "isDocumentEdited") && kept("lights ${msg(w, "windowNumber")}") == 0
+            assert msg(w, "level") == 0 && !yes(w, "isDocumentEdited") && has(w, "nativeLights") == 0
             // The system's bar lies over the page, and says how high it is.
             let shown = mac_state(w, .Shown)
             assert shown.shown && shown.top > 20.0 && shown.top < 60.0 && shown.left == 0.0 && !shown.buttons
@@ -60,6 +60,24 @@ fn titles(menu: u64) -> str needs { Desk } {
     let out = ""
     for i in 0..count(msg(menu, "itemArray")) { out.push("${if i == 0 { "" } else { " " }}${text_of(msg(msg(menu, "itemAtIndex:", i), "title"))}") }
     out
+}
+
+/// What macOS tells of a window while `ui` shows it, which it does with no memory to take.
+@budget(max_heap_allocs: 0)
+fn note_within(to: u64, note: u64) needs { Desk } { let _ = told(to, sel("windowChanged:"), note, 0, 0, 0) }
+
+test "a window is told of while ui shows it, when no memory may be taken" {
+    if !(std.os.target() is .MacOs) { return }
+    provide { Desk } {
+        pooled() {
+            unseen()
+            let w = a_window(700.0, 500.0)
+            mac_look(w, Window { title_bar: .Some(.Hidden { h: 52.0, x: 30.0 }) }, Window {})
+            let _ = ask(msg(msg(w, "standardWindowButton:", 0), "superview"), "setFrame:", With { r: NsRect { w: 700.0, h: 28.0 } })
+            note_within(target(), ask(class("NSNotification"), "notificationWithName:object:", With { a: ns("moved"), b: w }))
+            assert rect_of(msg(msg(w, "standardWindowButton:", 0), "superview"), "frame").h == 52.0
+        }
+    }
 }
 
 test "the menu bar has the app's menus among its own, and again after a change" {

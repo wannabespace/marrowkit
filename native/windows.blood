@@ -268,17 +268,16 @@ priv fn mac_look(at: u64, want: Window, was: Window) needs { Desk } {
     if want.drops && !was.drops { mac_take_drops(at) }
     if want.drops != was.drops && !want.drops { tell(at, "unregisterDraggedTypes") }
     if bar_of(want) != bar_of(was) {
-        let name = "lights ${msg(at, "windowNumber")}"
         // Where macOS had them, so that they can go back there.
-        if kept("$name were") == 0 { keep("$name were", place_of_lights(at)) }
+        if has(at, "nativeLightsWere") == 0 { give(at, "nativeLightsWere", place_of_lights(at)) }
         for k in 0..3 { tell(msg(at, "standardWindowButton:", k), "setHidden:", if bar_of(want) is .Bare { .. } { 1 } else { 0 }) }
         if bar_of(want) is .Hidden { h, x } {
-            keep(name, rect_value(NsRect { x: x.to_f64(), y: h.to_f64() / 2.0, h: h.to_f64() }))
+            give(at, "nativeLights", rect_value(NsRect { x: x.to_f64(), y: h.to_f64() / 2.0, h: h.to_f64() }))
             place_lights(at)
         } else {
-            keep(name, kept("$name were"))
+            give(at, "nativeLights", has(at, "nativeLightsWere"))
             place_lights(at)
-            keep(name, 0)
+            give(at, "nativeLights", 0)
         }
     }
 }
@@ -302,9 +301,9 @@ priv fn mac_frame(at: u64, was: Option<Frame>) -> Frame needs { Desk } {
 }
 
 /// Puts the three buttons of a window where `Window.title_bar` says. macOS puts them back whenever the
-/// window changes size, leaves full screen or gains the keyboard, so it is done again each time.
+/// window changes size, leaves full screen or gains the keyboard, so it is done again each time. It takes no memory (`windowChanged:`).
 priv fn place_lights(at: u64) needs { Desk } {
-    let had = kept("lights ${msg(at, "windowNumber")}")
+    let had = has(at, "nativeLights")
     if had == 0 || in_full(at) { return }
     let want = rect_of(had, "rectValue")
     // 0, 1 and 2 are the close, minimise and zoom buttons.
