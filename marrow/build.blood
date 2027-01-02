@@ -187,14 +187,15 @@ priv fn copy_resources(app: App, c: Ctx, res: str) needs { std.sys.Fs, std.sys.P
 }
 
 /// Copies a file or a folder so that it becomes `to`, making the folders above it. A folder
-/// copied onto one that exists merges into it.
-priv fn copy(from: str, to: str) needs { std.sys.Process, std.sys.Stdio } fails { Stop } {
+/// copied onto one that exists merges into it, and a file goes into it.
+priv fn copy(from: str, to: str) needs { std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { Stop } {
     if std.os.target() == .MacOs {
         let _ = sh(["ditto", from.clone(), to.clone()], "")?
         return
     }
     let _ = sh(["mkdir", "-p", to[0..to.rfind("/") ?? 0].clone()], "")?
-    let _ = sh(["cp", "-RT", from.clone(), to.clone()], "")?
+    let folder = try { std.sys.Fs.lstat(from)?.kind == std.sys.FileKind.Dir } catch { std.sys.IoError { .. } => false }
+    let _ = sh(["cp", if folder { "-RT" } else { "-R" }, from.clone(), to.clone()], "")?
 }
 
 /// Compiles helper `i` to the file `to`. When it does not build, the error names its line in

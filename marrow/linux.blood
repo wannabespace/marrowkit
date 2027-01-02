@@ -162,13 +162,6 @@ priv fn build_linux(app: App, c: Ctx) needs { std.sys.Fs, std.sys.Process, std.s
         let _ = sh(["mkdir", "-p", "${b}/usr/share/mime/packages"], "")?
         write_file("${b}/usr/share/mime/packages/${app.id}.xml", mime_types(app))?
     }
-    // What an AppImage has at its top: how it starts, and what a file manager reads of it.
-    let _ = sh(["ln", "-s", "usr/lib/${c.exe}/start", "${b}/AppRun"], "")?
-    let _ = sh(["ln", "-s", "usr/share/applications/${app.id}.desktop", "${b}/${app.id}.desktop"], "")?
-    if !app.icon.is_empty() {
-        let _ = sh(["cp", themed(app, b, 256), "${b}/${app.id}.png"], "")?
-        let _ = sh(["ln", "-s", "${app.id}.png", "${b}/.DirIcon"], "")?
-    }
     run_hooks(app, c, Step.AfterBundle)?
 }
 
@@ -226,6 +219,14 @@ priv fn packages_of(
     let _ = sh(["mkdir", "-p", stage.clone()], "")?
 
     let _ = sh(["cp", "-a", b.clone(), "${stage}/image"], "")?
+    // What an AppImage has at its top: how it starts, and what a file manager reads of it. Not in
+    // dist's own folder: Blood loads no package with a link in it.
+    let _ = sh(["ln", "-s", "usr/lib/${c.exe}/start", "${stage}/image/AppRun"], "")?
+    let _ = sh(["ln", "-s", "usr/share/applications/${app.id}.desktop", "${stage}/image/${app.id}.desktop"], "")?
+    if !app.icon.is_empty() {
+        let _ = sh(["cp", themed(app, b, 256), "${stage}/image/${app.id}.png"], "")?
+        let _ = sh(["ln", "-s", "${app.id}.png", "${stage}/image/.DirIcon"], "")?
+    }
     write_file("${stage}/image/usr/lib/${c.exe}/about.json", about_linux(app, f, "appimage"))?
     // Whatever this account's umask is, the files are for everyone to read.
     let _ = sh(["chmod", "-R", "u=rwX,go=rX", "${stage}/image"], "")?

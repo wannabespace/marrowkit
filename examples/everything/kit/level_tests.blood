@@ -98,3 +98,18 @@ test "a size said in a group wins, and a window has a size of its own" {
     let t = Theme { size: .Sm, ..Theme.light() }
     assert ButtonSize.Default.metrics(t).h == H_SM && ButtonSize.Icon.metrics(t).h == H_SM && ButtonSize.Xs.metrics(t).h == H_XS && ButtonSize.Lg.metrics(t).h == H_LG
 }
+
+priv fn apart_draw(_s: Kt, mut v: ui.View<Km>, t: Theme) {
+    toolbar(mut v, "plain", "Plain", t) { mut v, move t => for x in ["a", "b"] { button(mut v, x, x, .Some(Km.Do { what: "" }), t) } }
+    toolbar(mut v, "sized", "Sized", t, size: .Sm) { mut v, move t => for x in ["a", "b"] { button(mut v, x, x, .Some(Km.Do { what: "" }), t) } }
+}
+
+test "a toolbar's controls stand as far apart whatever its size" {
+    let p = k_open(Kt { draw: apart_draw, bare: true }, 400.0, 120.0)
+    k_rest(mut p)
+    for bar in ["plain", "sized"] {
+        let a = p.scene.rect_of(k_page().child(bar).child("a")) ?? ui.Rect.zero()
+        let b = p.scene.rect_of(k_page().child(bar).child("b")) ?? ui.Rect.zero()
+        assert a.w > 0.0 && b.x - a.x - a.w == SPACE_1
+    }
+}

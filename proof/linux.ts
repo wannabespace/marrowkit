@@ -35,7 +35,7 @@ writeFileSync(join(tree, "workspace.blood"), 'Workspace {\n    members: ["native
 copyFileSync(join(root, "examples/tasks/icon.png"), join(app, "icon.png"))
 const ship = (systems: string[]) => writeFileSync(join(app, "marrow.json"), JSON.stringify({
   name: "Stand In", id: ID, systems, icon: "icon.png",
-  resources: [{ from: "LICENCE" }, { from: "art/**/*.txt", to: "pictures" }],
+  resources: [{ from: "LICENCE" }, { from: "art/**/*.txt", to: "pictures" }, { from: "LICENCE", to: "pictures" }],
   helpers: [{ name: "stand-sync", entry: "stand.sync.main" }],
   schemes: ["stand-in"],
   documents: [{ name: "Stand", extensions: ["stand"], type: "com.example.stand-in.stand" }],
@@ -88,6 +88,12 @@ const files = (dist: string): Record<string, Buffer> => Object.fromEntries(readd
 const imageName = (version: string) => "Stand-In-" + version + "-" + FEED_ARCH + ".AppImage"
 const debName = (version: string) => "Stand-In-" + version + "-" + FEED_ARCH + ".deb"
 const one = release("41", "0.1.0")
+cpSync(join(one, "Stand In.AppDir"), join(app, "dist/Stand In.AppDir"), { recursive: true, verbatimSymlinks: true })
+{
+  const r = ran(["blood", "check"], app)
+  holds("what a build leaves in dist does not stop the next one", !r.code, r.out)
+}
+rmSync(join(app, "dist"), { recursive: true })
 writeFileSync(join(app, "notes.txt"), 'Faster.\nAnd "quieter".\n')
 // Built with no key, then signed, as two machines do it.
 const two = release("42", "0.1.1", "--notes", "notes.txt", "--rollout", "steps", "--key", "-")
@@ -154,7 +160,7 @@ const first = files(one), second = files(two)
   const deb = join(one, debName("0.1.0"))
   const info = run(["dpkg-deb", "--info", deb]), list = run(["dpkg-deb", "--contents", deb])
   for (const line of ["Package: stand", "Version: 0.1.0-41", "Architecture: " + (FEED_ARCH === "x64" ? "amd64" : "arm64")]) holds("the .deb says " + line, info.includes(line), info)
-  for (const at of ["usr/bin/stand -> ../lib/stand/start", "usr/lib/stand/stand-sync", "usr/lib/stand/resources/LICENCE", "usr/lib/stand/resources/pictures/deep/two.txt", "usr/share/applications/" + ID + ".desktop", "usr/share/icons/hicolor/48x48/apps/" + ID + ".png", "usr/share/mime/packages/" + ID + ".xml"]) holds("the .deb has " + at, list.includes("./" + at), list)
+  for (const at of ["usr/bin/stand -> ../lib/stand/start", "usr/lib/stand/stand-sync", "usr/lib/stand/resources/LICENCE", "usr/lib/stand/resources/pictures/deep/two.txt", "usr/lib/stand/resources/pictures/LICENCE", "usr/share/applications/" + ID + ".desktop", "usr/share/icons/hicolor/48x48/apps/" + ID + ".png", "usr/share/mime/packages/" + ID + ".xml"]) holds("the .deb has " + at, list.includes("./" + at), list)
   holds("all of it is root's", !list.split("\n").some((l) => l && !l.includes(" root/root ")), list)
   holds("it runs nothing as it is installed", !/postinst|preinst|prerm|postrm/.test(info), info)
   run(["dpkg-deb", "-x", deb, join(tmp, "deb")])

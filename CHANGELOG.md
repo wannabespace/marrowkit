@@ -72,6 +72,7 @@ And options that no page, example or app set:
 | `accordion` | `firm:` | `r.refuse()` when `r.changed<Vec<str>>(key)` is empty |
 | `toggle_group` | `one:`, `firm:` | `segmented` for always one, else `r.refuse()` |
 | `toggle_group`, `dialog_close` | `size:` | give it `t.sized(.Sm)` in place of `t` |
+| `toolbar`, `button_group` | `gap:` | nothing: 2 points in a toolbar, which had 4 once it was given a size, and 4 in a group |
 | `meter` | `least:` | take it from the value and from `most:` |
 | `sidebar` | `start:` | `value:`, or `r.set(key, false)` |
 | `icon` | `turn:` | nothing: it turned the kit's own marks alone |
