@@ -32,7 +32,7 @@ const SELECT_OVER: bool = std.os.target() == .MacOs
 const SELECT_MIN_W: f32 = 140.0
 
 priv fn entry_h(e: prim.Entry) -> f32 {
-    if e.h > 0.0 { e.h } else if e.kind is prim.EntryKind.Rule { MENU_RULE_H } else if e.kind is prim.EntryKind.Label { H_XS } else { ROW_H }
+    if e.kind is prim.EntryKind.Rule { MENU_RULE_H } else if e.kind is prim.EntryKind.Label { H_XS } else { ROW_H }
 }
 
 /// The node that has the keyboard while the menu `key` (whose content is declared in `under`) is open.
@@ -209,15 +209,13 @@ pub struct MenuItemOpts {
     destructive: bool = false
     /// Off, it is dimmed and takes no input.
     live: bool = true
-    /// Its height, for one that draws more than a line.
-    h: f32 = 0.0
 }
 
 /// A row of a menu that does something, known by `key`: whatever `body` draws. `name` is what letters
 /// find it by and what a screen reader hears.
 @inline
 pub fn menu_item<Msg: prim.Rooted + std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, name: str, r: prim.Root, t: Theme, o: MenuItemOpts = MenuItemOpts {}, body: |mut ui.View<Msg>| -> ()) {
-    menu_line(mut v, prim.Entry { key: key.clone(), label: name.clone(), shortcut: o.shortcut.clone(), destructive: o.destructive, disabled: !o.live, h: o.h }, ui.Id.none(), r, t, body)
+    menu_line(mut v, prim.Entry { key: key.clone(), label: name.clone(), shortcut: o.shortcut.clone(), destructive: o.destructive, disabled: !o.live }, ui.Id.none(), r, t, body)
 }
 
 /// A `menu_item` with the words `name`.
@@ -230,7 +228,7 @@ pub fn menu_item_of<Msg: prim.Rooted + std.Clone + std.Storable>(mut v: ui.View<
 /// A row that is on or off, with a check mark while it is on. Its value is a `bool`, by its own `key`.
 pub fn menu_checkbox_item<Msg: prim.Rooted + std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, name: str, r: prim.Root, t: Theme, o: CheckOpts = CheckOpts {}) {
     // Where it is drawn it is a check too, so that its row asks the first run whether it is on (`prim.as_read`).
-    let e = prim.Entry { key: key.clone(), label: name.clone(), kind: .Check { on: false }, disabled: !o.live || o.read_only }
+    let e = prim.Entry { key: key.clone(), label: name.clone(), kind: .Check { on: false }, disabled: !o.live }
     if prim.pass_now(v).level is .None {
         v.row(key, ui.Box {}) { mut v =>
             let w = prim.holds<Msg, bool>(mut v, r, key, .Alone, o.value, o.start)
@@ -250,7 +248,7 @@ pub fn menu_radio_group<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, r: pri
         return
     }
     v.col(key, ui.Box { w: .Hug }) { mut v =>
-        let _ = prim.holds<Msg, str>(mut v, r, key, .Radios, o.value, o.start, (prim.Rules { firm: true, live: o.live, read_only: o.read_only }).bits())
+        let _ = prim.holds<Msg, str>(mut v, r, key, .Radios, o.value, o.start, (prim.Rules { firm: true, live: o.live }).bits())
         body(mut v)
     }
 }
@@ -258,7 +256,7 @@ pub fn menu_radio_group<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, r: pri
 /// One of a `menu_radio_group`, known by `key`.
 pub fn menu_radio_item<Msg: prim.Rooted + std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, name: str, r: prim.Root, t: Theme, o: MenuItemOpts = MenuItemOpts {}) {
     let w = prim.piece_of(v, .Radios)
-    menu_line(mut v, prim.Entry { key: key.clone(), label: name.clone(), shortcut: o.shortcut.clone(), kind: .Radio { on: w.has(key) }, disabled: !o.live || !w.live(), h: o.h }, w.id, r, t) { mut v => menu_words(mut v, o.symbol, name, t.ink, keys_room(mut v, o.shortcut, t), t) }
+    menu_line(mut v, prim.Entry { key: key.clone(), label: name.clone(), shortcut: o.shortcut.clone(), kind: .Radio { on: w.has(key) }, disabled: !o.live || !w.live() }, w.id, r, t) { mut v => menu_words(mut v, o.symbol, name, t.ink, keys_room(mut v, o.shortcut, t), t) }
 }
 
 /// Rows under the heading `name`.
@@ -275,7 +273,7 @@ pub fn menu_separator<Msg: prim.Rooted>(mut v: ui.View<Msg>, t: Theme) { menu_st
 @inline
 pub fn menu_sub<Msg: prim.Rooted + std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, name: str, r: prim.Root, t: Theme, o: MenuItemOpts = MenuItemOpts {}, body: |mut ui.View<Msg>| -> ()) {
     let was = prim.pass_now(v)
-    menu_line(mut v, prim.Entry { key: key.clone(), label: name.clone(), kind: .Submenu, disabled: !o.live, h: o.h }, ui.Id.none(), r, t) { mut v => menu_words(mut v, o.symbol, name, t.ink, 12.0 + ROW_GAP, t) }
+    menu_line(mut v, prim.Entry { key: key.clone(), label: name.clone(), kind: .Submenu, disabled: !o.live }, ui.Id.none(), r, t) { mut v => menu_words(mut v, o.symbol, name, t.ink, 12.0 + ROW_GAP, t) }
     // The rows of a submenu are numbered with the others, whichever panel is being drawn. They are only
     // run where one of them can be: to be read, or in a deeper panel.
     prim.sub_turn(mut v, true)
@@ -426,8 +424,6 @@ pub struct SelectOpts {
     placeholder: str = ""
     /// Off, it is dimmed and takes no input.
     live: bool = true
-    /// It can be reached, read and copied, and not changed.
-    read_only: bool = false
 }
 
 /// The control of the select `key`: a bordered box `w` wide with the words of the chosen row and a
@@ -448,7 +444,7 @@ pub struct SelectOpts {
 pub fn select_trigger<Msg: prim.Rooted + std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, name: str, w: f32, r: prim.Root, t: Theme, o: SelectOpts = SelectOpts {}) { select_box(mut v, key, name, w, r.entries_of(key), r, t, o) }
 
 priv fn select_box<Msg: prim.Rooted + std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, name: str, w: f32, items: Vec<prim.Entry>, r: prim.Root, t: Theme, o: SelectOpts) {
-    let live = o.live && !o.read_only
+    let live = o.live
     let m = r.menu(key)
     let id = v.scope_id().child(key)
     let open = m.open() && m.from == id
@@ -464,7 +460,7 @@ priv fn select_box<Msg: prim.Rooted + std.Clone + std.Storable>(mut v: ui.View<M
             hover_border: .Some(if live { t.line_hovered() } else { t.line }),
             border_w: HAIRLINE,
             radius: t.radius,
-            opacity: if o.live { 1.0 } else { t.dim() },
+            opacity: if live { 1.0 } else { t.dim() },
         }),
         w: .Fixed { pt: w },
         h: .Fixed { pt: t.size.h() },
@@ -472,7 +468,7 @@ priv fn select_box<Msg: prim.Rooted + std.Clone + std.Storable>(mut v: ui.View<M
         gap: SPACE_3,
         pad: ui.Insets { left: FIELD_INSET, right: SPACE_4 },
     }) { mut v =>
-        let bits = (prim.Rules { many: o.many, firm: !o.many, live: o.live, read_only: o.read_only }).bits()
+        let bits = (prim.Rules { many: o.many, firm: !o.many, live }).bits()
         let one = if o.many { prim.holds<Msg, Vec<str>>(mut v, r, key, .Select, o.values, o.starts.clone(), bits) } else { prim.holds<Msg, str>(mut v, r, key, .Select, o.value, o.start, bits) }
         let value = std.text.join([e.label.clone() for e in items if one.has(e.key)], ", ")
         let shown = if value.is_empty() { o.placeholder.clone() } else { value.clone() }
@@ -481,12 +477,7 @@ priv fn select_box<Msg: prim.Rooted + std.Clone + std.Storable>(mut v: ui.View<M
         v.spacer("gap", .Fill, .Fixed { pt: 0.0 })
         icon(mut v, "chevron", "chevron.down", t.muted, box: 12.0, pt: 10.0)
     }
-    if o.live && o.read_only {
-        prim.anchor(mut v)
-        prim.focusable_disabled(mut v)
-    } else {
-        menu_opens(mut v, key, r, live, chosen, !o.many)
-    }
+    menu_opens(mut v, key, r, live, chosen, !o.many)
 }
 
 /// The list of the select `key`: `select_item`s, in `select_group`s if there are kinds of them, drawn
@@ -506,7 +497,7 @@ priv fn select_width<Msg>(mut v: ui.View<Msg>, anchor: ui.Rect) -> f32 { fit_win
 /// control shows.
 pub fn select_item<Msg: prim.Rooted + std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, name: str, r: prim.Root, t: Theme, o: MenuItemOpts = MenuItemOpts {}) {
     let (on, many) = prim.select_has(v, r, key)
-    menu_line(mut v, prim.Entry { key: key.clone(), label: name.clone(), kind: if many { .Check { on } } else { .Radio { on } }, disabled: !o.live, h: o.h }, ui.Id.none(), r, t) { mut v => menu_words(mut v, o.symbol, name, t.ink, 0.0, t) }
+    menu_line(mut v, prim.Entry { key: key.clone(), label: name.clone(), kind: if many { .Check { on } } else { .Radio { on } }, disabled: !o.live }, ui.Id.none(), r, t) { mut v => menu_words(mut v, o.symbol, name, t.ink, 0.0, t) }
 }
 
 /// Rows of a select under the heading `name`.
@@ -522,7 +513,7 @@ pub fn select_of<Msg: prim.Rooted + std.Clone + std.Storable>(mut v: ui.View<Msg
     let items = [prim.Entry { key: x.clone(), label: x.clone() } for x in options]
     let some = !options.is_empty()
     v.stack(key, ui.Box { w: .Hug, h: .Hug }) { mut v =>
-        select_box(mut v, key, name, w, items, r, t, SelectOpts { live: o.live && some, value: o.value.clone(), start: o.start.clone(), many: o.many, values: o.values.clone(), starts: o.starts.clone(), placeholder: o.placeholder.clone(), read_only: o.read_only })
+        select_box(mut v, key, name, w, items, r, t, SelectOpts { live: o.live && some, value: o.value.clone(), start: o.start.clone(), many: o.many, values: o.values.clone(), starts: o.starts.clone(), placeholder: o.placeholder.clone() })
         menu_reads(mut v, key, true) { mut v => for x in options { select_item(mut v, x, x, r, t) } }
     }
 }

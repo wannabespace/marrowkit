@@ -13,7 +13,7 @@ priv const SLIDER_THUMB: f32 = 14.0
 /// - `value` is what the app gives, `start` what it starts from when the app gives none.
 /// - `says` puts a value in words for a screen reader ("40 percent"); left out, it is the number.
 /// - The rail has a tick at each of `marks`.
-/// - `live: false` disables it; `read_only` shows a value that cannot be changed.
+/// - `live: false` disables it.
 pub struct SliderOpts {
     /// What it is, when the app keeps it. With none the root does, from `start`.
     value: Option<f64> = .None
@@ -27,8 +27,6 @@ pub struct SliderOpts {
     marks: Vec<f64> = []
     /// Off, it is dimmed and takes no input.
     live: bool = true
-    /// It can be reached, read and copied, and not changed.
-    read_only: bool = false
 }
 
 /// What a `slider_range` call may leave out: as `SliderOpts`, with the two ends as the value (left out,
@@ -48,8 +46,6 @@ pub struct SliderRangeOpts {
     marks: Vec<f64> = []
     /// Off, it is dimmed and takes no input.
     live: bool = true
-    /// It can be reached, read and copied, and not changed.
-    read_only: bool = false
 }
 
 /// A slider, `w` wide, `name` to a screen reader. Its value is an `f64`: `changed` tells of every step
@@ -65,7 +61,7 @@ pub struct SliderRangeOpts {
 /// `w`: How wide it is, in points.
 pub fn slider<Msg: prim.Rooted>(mut v: ui.View<Msg>, key: str, name: str, w: f32, r: prim.Root, t: Theme, o: SliderOpts = SliderOpts {}) {
     v.stack(key, ui.Box { w: .Fixed { pt: w }, h: .Fixed { pt: SLIDER_H } }) { mut v =>
-        let whole = prim.holds<Msg, f64>(mut v, r, key, .Slider, o.value, o.start, (prim.Rules { live: o.live, read_only: o.read_only }).bits())
+        let whole = prim.holds<Msg, f64>(mut v, r, key, .Slider, o.value, o.start, (prim.Rules { live: o.live }).bits())
         slider_in(mut v, whole, [name.clone()], 0.0, o.steps, o.says, o.marks, w, r, t)
     }
 }
@@ -77,7 +73,7 @@ pub fn slider<Msg: prim.Rooted>(mut v: ui.View<Msg>, key: str, name: str, w: f32
 /// `most`: What a screen reader calls the upper thumb.
 pub fn slider_range<Msg: prim.Rooted>(mut v: ui.View<Msg>, key: str, least: str, most: str, w: f32, r: prim.Root, t: Theme, o: SliderRangeOpts = SliderRangeOpts {}) {
     v.stack(key, ui.Box { w: .Fixed { pt: w }, h: .Fixed { pt: SLIDER_H } }) { mut v =>
-        let whole = prim.holds<Msg, (f64, f64)>(mut v, r, key, .Slider, o.value, o.start ?? (o.steps.least, o.steps.most), (prim.Rules { live: o.live, read_only: o.read_only }).bits())
+        let whole = prim.holds<Msg, (f64, f64)>(mut v, r, key, .Slider, o.value, o.start ?? (o.steps.least, o.steps.most), (prim.Rules { live: o.live }).bits())
         slider_in(mut v, whole, [least.clone(), most.clone()], o.gap, o.steps, o.says, o.marks, w, r, t)
     }
 }
@@ -97,7 +93,7 @@ priv fn slider_in<Msg: prim.Rooted>(
 ) {
     let s = r.slider_at(whole.id, whole.value)
     s.gap = gap
-    let (id, fixed) = (whole.id, whole.bits & prim.VALUE_FIXED != 0u32)
+    let id = whole.id
     let off = whole.bits & prim.VALUE_OFF != 0u32
     let rtl = v.rtl()
     let run = std.f32.max(1.0, w - SLIDER_THUMB)
@@ -144,13 +140,11 @@ priv fn slider_in<Msg: prim.Rooted>(
                 if off { prim.disabled(mut v) } else {
                     let start = if rtl { w - b } else { a }
                     prim.hears(mut v, { move e =>
-                        if s.input(i, scale, e, start, w, SLIDER_THUMB, rtl) is .Some(m) {
-                            if fixed { ui.Reply.Take } else { ui.Reply.Send(prim.Rooted.root<Msg>(prim.RootMsg.Slide { id, m, on: scale, gap })) }
-                        } else { ui.Reply.Pass }
+                        if s.input(i, scale, e, start, w, SLIDER_THUMB, rtl) is .Some(m) { ui.Reply.Send(prim.Rooted.root<Msg>(prim.RootMsg.Slide { id, m, on: scale, gap })) } else { ui.Reply.Pass }
                     })
                 }
                 let (lo, hi) = s.bounds(i, scale)
-                v.describe(if off { ui.DISABLED } else if fixed { ui.READ_ONLY } else { 0u8 }, "${names[i]}, ${if says is .Some(f) { f(s.at[i]) } else { prim.number_text(s.at[i]) }}")
+                v.describe(if off { ui.DISABLED } else { 0u8 }, "${names[i]}, ${if says is .Some(f) { f(s.at[i]) } else { prim.number_text(s.at[i]) }}")
                 v.describe_range(s.at[i].to_f32(), lo.to_f32(), hi.to_f32(), true, true)
             }
         }

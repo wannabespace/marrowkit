@@ -79,11 +79,11 @@ priv fn Bench.one(b: Bench, mut v: ui.View<Bmsg>, t: Theme) {
     match b.name {
         "button" => button(mut v, "one", "Press", if live { .Some(Bmsg.Said { what: "press" }) } else { .None }, t, kind: .Outline, state: ButtonState { busy: b.from == "busy" }),
         "row" => list_row(mut v, 0, Row { name: "Press", live }, 200.0, if live { .Some(Bmsg.Said { what: "press" }) } else { .None }, t),
-        "checkbox" => checkbox_of(mut v, "one", "Remember", r, t, live: live, read_only: b.from == "read"),
-        "switch" => switch_of(mut v, "one", "Remember", r, t, live: live, read_only: b.from == "read"),
+        "checkbox" => checkbox_of(mut v, "one", "Remember", r, t, live: live),
+        "switch" => switch_of(mut v, "one", "Remember", r, t, live: live),
         "radio" => radio_group_of(mut v, "one", "Size", three_names(), r, t, start: "Medium"),
         "segmented" => segmented_of(mut v, "one", "Size", three_names(), 240.0, r, t, start: "Medium"),
-        "toggles" => toggle_group_of(mut v, "one", "Style", three_names(), 240.0, r, t, start: ["Medium"], firm: b.from == "firm"),
+        "toggles" => toggle_group_of(mut v, "one", "Style", three_names(), 240.0, r, t, start: ["Medium"]),
         "tabs" => v.row("one", ui.Box { gap: TAB_GAP }) { mut v =>
             prim.group(mut v)
             for i in 0..3u64 {
@@ -144,7 +144,7 @@ priv fn Bench.one(b: Bench, mut v: ui.View<Bmsg>, t: Theme) {
         "number" => number_field(mut v, "one", "Count", r, t, start: .Some(30.0), steps: COUNTED, read_only: b.from == "read"),
         "divider" => divider(mut v, "one", "Width of the list", .Across, 60.0, r, t, room: WIDE),
         "scrubber" => audio_bar(mut v, "one", "Interview", "${b.sound.to_i64()} seconds", 280.0, false, b.sound, 100.0, Bmsg.Said { what: "body" }, Bmsg.Said { what: "play" }, r, t),
-        "slider" => slider(mut v, "one", "Volume", 200.0, r, t, start: 30.0, read_only: b.from == "read"),
+        "slider" => slider(mut v, "one", "Volume", 200.0, r, t, start: 30.0),
         "command" => dialog_trigger_of(mut v, "one", "Find", r, t),
         "combobox" => combobox_input(mut v, "one", "Action", 200.0, r, t, start: "1"),
         "search" => search_field(mut v, "one", "Find", r, t) { mut _v => },

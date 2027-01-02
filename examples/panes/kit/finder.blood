@@ -27,8 +27,6 @@ priv const COMMAND_TOP: f32 = 0.16
 /// The height of a group's label above its rows.
 priv const FIND_HEAD_H: f32 = H_XS
 
-priv fn find_h(x: prim.Find) -> f32 { if x.h > 0.0 { x.h } else { ROW_H } }
-
 /// Draws the rows of `f` in a scroll view with the key `key`, at most `most` tall and `w` wide, each
 /// group under its label. The highlighted row is filled, and the rows in `picked` have a check mark.
 /// `row` draws what is in the row it is given; with none found it is asked for what stands there then.
@@ -60,7 +58,7 @@ priv fn finder_rows<Msg: prim.Rooted + std.Clone + std.Storable>(
     let s = r.scrolls.of(v.scope_id().child(key).child("list"))
     let view = if s.view > 0.0 { s.view } else { most }
     let lit_y: f32 = 0.0
-    if f.at is .Some(at) { for i in 0..at { lit_y += find_h(f.items[f.hits[i]]) + (if f.heads(i) { FIND_HEAD_H } else { 0.0 }) } }
+    if f.at is .Some(at) { for i in 0..at { lit_y += ROW_H + (if f.heads(i) { FIND_HEAD_H } else { 0.0 }) } }
     let over = ROW_H * VIRTUAL_OVER.to_f32()
     scroll_area(mut v, key, ui.Box { w: .Fill, max_h: most }, r, t) { mut v =>
         // The rows form one group. The field's arrow keys move within it, and Tab stops at one row
@@ -71,7 +69,7 @@ priv fn finder_rows<Msg: prim.Rooted + std.Clone + std.Storable>(
         for i in 0..f.hits.len() {
             let head = f.heads(i)
             let x = f.items[f.hits[i]]
-            let h = find_h(x) + (if head { FIND_HEAD_H } else { 0.0 })
+            let h = ROW_H + (if head { FIND_HEAD_H } else { 0.0 })
             let seen = (y + h > s.y - over && y < s.y + view + over) || (f.at is .Some(_) && y + h > lit_y - view && y < lit_y + view + ROW_H)
             y += h
             if !seen {
@@ -92,7 +90,7 @@ priv fn finder_rows<Msg: prim.Rooted + std.Clone + std.Storable>(
             v.row_ix(i, ui.Box {
                 style: v.style(ui.Style { opacity: if x.off { t.dim() } else { 1.0 }, ..lit_surface(t, !x.off, on) }),
                 w: .Fixed { pt: w },
-                h: .Fixed { pt: find_h(x) },
+                h: .Fixed { pt: ROW_H },
                 align: .Center,
                 gap: ROW_GAP,
                 pad: ui.Insets { left: MENU_ROW_PAD, right: MENU_ROW_PAD },
@@ -150,11 +148,9 @@ pub struct FindItemOpts {
     shortcut: Vec<hotkeys.Chord> = []
     /// Off, it is dimmed and takes no input.
     live: bool = true
-    /// Its height, for one that draws more than a line.
-    h: f32 = 0.0
 }
 
-fn FindItemOpts.entry(o: FindItemOpts, key: str, name: str, kind: prim.EntryKind) -> prim.Entry { prim.Entry { key: key.clone(), label: name.clone(), kind, shortcut: o.shortcut.clone(), disabled: !o.live, h: o.h, words: o.words.clone() } }
+fn FindItemOpts.entry(o: FindItemOpts, key: str, name: str, kind: prim.EntryKind) -> prim.Entry { prim.Entry { key: key.clone(), label: name.clone(), kind, shortcut: o.shortcut.clone(), disabled: !o.live, words: o.words.clone() } }
 
 /// The row `e`: read, or its content drawn in the row the search gave it.
 @inline
@@ -394,7 +390,7 @@ priv fn combo_panel<Msg: prim.Rooted + std.Clone + std.Storable>(mut v: ui.View<
     let (vp, under, name) = (ui.Rect.new(0.0, 0.0, v.width(), v.height()), v.scope_id(), prim.held_key(key))
     let all: f32 = if c.list.hits.is_empty() { H_BAR } else { 0.0 }
     for i in 0..c.list.hits.len() {
-        all += find_h(c.list.items[c.list.hits[i]]) + (if c.list.heads(i) { FIND_HEAD_H } else { 0.0 })
+        all += ROW_H + (if c.list.heads(i) { FIND_HEAD_H } else { 0.0 })
         if all > COMBO_LIST_H { break }
     }
     let edge = PANEL_PAD * 2.0 + HAIRLINE * 2.0
@@ -526,11 +522,12 @@ priv fn command_msg<Msg: prim.Rooted>(name: str, move m: prim.CommandMsg) -> Msg
 
 // ---- The list at the caret ----
 
+/// How wide it is, where the window has the room.
+priv const TRIGGER_W: f32 = 220.0
+
 /// What a `trigger_menu_content` may leave out.
 @derive(Copy)
 pub struct TriggerMenuOpts {
-    /// How wide it is, in points.
-    w: f32 = 220.0
     /// The character counts only as the first of the text, as of a command.
     first: bool = false
     /// A row chosen takes what was typed out of the text and puts nothing there: `update` does what it
@@ -564,9 +561,9 @@ pub fn trigger_menu_content<Msg: prim.Rooted + std.Clone + std.Storable>(mut v: 
     let .Some(anchor) = r.rect(r.part(of, "l")) else { return }
     let (vp, under, name) = (ui.Rect.new(0.0, 0.0, v.width(), v.height()), v.scope_id(), prim.held_key(key))
     let all: f32 = 0.0
-    for i in 0..x.list.hits.len() { if all <= COMBO_LIST_H { all += find_h(x.list.items[x.list.hits[i]]) + (if x.list.heads(i) { FIND_HEAD_H } else { 0.0 }) } }
+    for i in 0..x.list.hits.len() { if all <= COMBO_LIST_H { all += ROW_H + (if x.list.heads(i) { FIND_HEAD_H } else { 0.0 }) } }
     let edge = PANEL_PAD * 2.0 + HAIRLINE * 2.0
-    let w = fit_window(o.w, vp.w, prim.PLACE_EDGE)
+    let w = fit_window(TRIGGER_W, vp.w, prim.PLACE_EDGE)
     let at = prim.place_at(anchor, w, std.f32.min(all, COMBO_LIST_H) + edge, vp, .Below, .Start, SPACE_2, v.rtl())
     panel_box(mut v, name, at, t) { mut v =>
         finder_rows(mut v, "rows", x.list, [], r, std.f32.max(ROW_H, at.h - edge), w - edge, t, { (take: bool, at: u64) -> Msg => prim.Rooted.root<Msg>(prim.RootMsg.Trigger { m: if take { prim.CommandMsg.Take { at } } else { prim.CommandMsg.Point { at } } }) }, body)

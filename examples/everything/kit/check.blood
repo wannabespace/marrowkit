@@ -52,8 +52,6 @@ pub struct CheckOpts {
     start: bool = false
     /// Off, it is dimmed and takes no input.
     live: bool = true
-    /// It says how it is and takes the keyboard, and cannot be changed.
-    read_only: bool = false
     /// A checkbox over others that are not all alike: a dash, until it is pressed, which turns it on.
     mixed: bool = false
     /// A switch this wide has its words at the start and its track at the end, as a row of settings does, in line
@@ -71,7 +69,7 @@ pub struct CheckOpts {
 @inline
 pub fn checkbox<Msg: prim.Rooted + std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, r: prim.Root, t: Theme, o: CheckOpts = CheckOpts {}, body: |mut ui.View<Msg>| -> ()) {
     v.row(key, choice_box(mut v, t, !o.live)) { mut v =>
-        let w = prim.holds<Msg, bool>(mut v, r, key, .Alone, o.value, o.start, (prim.Rules { live: o.live, read_only: o.read_only }).bits())
+        let w = prim.holds<Msg, bool>(mut v, r, key, .Alone, o.value, o.start, (prim.Rules { live: o.live }).bits())
         check_on(mut v, w, w.on() && !o.mixed, o.mixed || !w.on(), t)
         check_box(mut v, "box", if o.mixed { .Indeterminate } else if w.on() { .Checked } else { .Unchecked }, t)
         body(mut v)
@@ -96,7 +94,7 @@ priv fn check_on<Msg: prim.Rooted + std.Clone>(mut v: ui.View<Msg>, w: prim.Whol
         if t.now.at == v.scope_id() { prim.toggle_keys(mut v, true, w.change<Msg>(next, .TriggerPress)) }
     }
     v.describe_switch(on)
-    if !w.live() { prim.idle(mut v, if w.bits & prim.VALUE_OFF != 0u32 { ui.DISABLED } else { ui.READ_ONLY }) }
+    if !w.live() { prim.idle(mut v, ui.DISABLED) }
 }
 
 /// A switch: `body`, then a track with a knob that slides between its off and on ends. A screen reader
@@ -105,7 +103,7 @@ priv fn check_on<Msg: prim.Rooted + std.Clone>(mut v: ui.View<Msg>, w: prim.Whol
 pub fn switch<Msg: prim.Rooted + std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, r: prim.Root, t: Theme, o: CheckOpts = CheckOpts {}, body: |mut ui.View<Msg>| -> ()) {
     let wide = ui.Box { style: v.style(ui.Style { opacity: if o.live { 1.0 } else { t.dim() } }), w: .Fixed { pt: o.w }, min_h: t.size.h(), align: .Center }
     v.row(key, if o.w > 0.0 { wide } else { choice_box(mut v, t, !o.live) }) { mut v =>
-        let w = prim.holds<Msg, bool>(mut v, r, key, .Alone, o.value, o.start, (prim.Rules { live: o.live, read_only: o.read_only }).bits())
+        let w = prim.holds<Msg, bool>(mut v, r, key, .Alone, o.value, o.start, (prim.Rules { live: o.live }).bits())
         check_on(mut v, w, w.on(), !w.on(), t)
         body(mut v)
         if o.w > 0.0 { v.spacer("room", .Fill, .Fixed { pt: 0.0 }) }
@@ -152,8 +150,6 @@ pub struct OneOpts {
     start: str = ""
     /// Off, it is dimmed and takes no input.
     live: bool = true
-    /// It says which is chosen and takes the keyboard, and cannot be changed.
-    read_only: bool = false
 }
 
 /// Radio buttons named `name`, a `radio_group_item` each, of which one is chosen.
@@ -163,7 +159,7 @@ pub struct OneOpts {
 @inline
 pub fn radio_group<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, name: str, r: prim.Root, o: OneOpts = OneOpts {}, body: |mut ui.View<Msg>| -> ()) {
     v.col(key, ui.Box { w: .Hug }) { mut v =>
-        let _ = prim.holds<Msg, str>(mut v, r, key, .Radios, o.value, o.start, (prim.Rules { firm: true, live: o.live, read_only: o.read_only }).bits())
+        let _ = prim.holds<Msg, str>(mut v, r, key, .Radios, o.value, o.start, (prim.Rules { firm: true, live: o.live }).bits())
         v.describe(0u8, name)
         prim.group(mut v)
         body(mut v)

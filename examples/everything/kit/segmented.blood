@@ -14,7 +14,7 @@ const STOP_INSET: f32 = SPACE_1
 pub fn segmented<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, name: str, w: f32, r: prim.Root, t: Theme, o: OneOpts = OneOpts {}, body: |mut ui.View<Msg>| -> ()) {
     let track = v.style(track_style(t, o.live))
     v.stack(key, ui.Box { style: track, w: .Fixed { pt: w }, h: .Fixed { pt: t.size.h() } }) { mut v =>
-        let one = prim.holds<Msg, str>(mut v, r, key, .Segments, o.value, o.start, (prim.Rules { firm: true, live: o.live, read_only: o.read_only }).bits())
+        let one = prim.holds<Msg, str>(mut v, r, key, .Segments, o.value, o.start, (prim.Rules { firm: true, live: o.live }).bits())
         v.describe(0u8, name)
         prim.group(mut v)
         segmented_slides(mut v, r, one, w, t)

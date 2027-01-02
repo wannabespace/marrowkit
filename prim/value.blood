@@ -265,7 +265,7 @@ fn keys_to<Msg: Rooted + std.Clone>(mut v: ui.View<Msg>, w: Whole, focused: bool
 /// are `chosen_by_keys`.
 fn chooses<Msg: Rooted + std.Clone>(mut v: ui.View<Msg>, r: Root, w: Whole, key: str, live: bool, does: str = "") {
     holds_item(mut v, .Item, key, if live { 0u32 } else { VALUE_OFF })
-    presses_to(mut v, w, live && w.bits & VALUE_FIXED == 0u32, w.pressed(key))
+    presses_to(mut v, w, live, w.pressed(key))
     if w.has(key) { current(mut v) }
     let said = r.item_said(w, key, does)
     v.describe(if live { 0u8 } else { ui.DISABLED }, said)
@@ -274,7 +274,6 @@ fn chooses<Msg: Rooted + std.Clone>(mut v: ui.View<Msg>, r: Root, w: Whole, key:
 /// The keys of the item just declared: the arrows go to the next one and choose it, and Space chooses
 /// this one.
 fn chosen_by_keys<Msg: Rooted + std.Clone>(mut v: ui.View<Msg>, w: Whole, key: str, focused: bool, arrows: Arrows = Arrows.Both) {
-    if w.bits & VALUE_FIXED != 0u32 { return }
     walks(mut v, w, key, arrows)
     if focused { toggle_keys(mut v, true, w.change<Msg>(w.pressed(key), .TriggerPress)) }
 }
