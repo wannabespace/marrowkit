@@ -10,10 +10,9 @@ namespace prim
 @derive(Copy, Eq, Show)
 enum Unit { Day, Month, Year, Hour, Minute, Second, Half }
 
-/// The parts in the order they stand in, and what the whole may be: the days a date can be, and the
-/// seconds from midnight a time can be.
+/// The parts in the order they stand in, and the days a date can be.
 @derive(Eq, Show)
-struct MomentOn { units: Vec<Unit>, days: Days, least: u64 = 0, most: u64 = 86399 }
+struct MomentOn { units: Vec<Unit>, days: Days }
 
 /// What the person has filled in. `parts` go with the units; `typed` counts the digits typed in the part
 /// `at` since the keyboard came to it.
@@ -109,7 +108,6 @@ fn Moment.whole(m: Moment, on: MomentOn) -> Val {
 fn moment_off(on: MomentOn, v: Val) -> bool {
     match v {
         Val.Day { d } => d < on.days.least || d > on.days.most || on.days.off_week.contains(week_day(d)) || on.days.off_days.contains(d),
-        Val.Clock { s } => s < on.least || s > on.most,
         _ => false,
     }
 }

@@ -393,13 +393,13 @@ impl prim.Rooted for Wm {
     fn as_root(m: Wm) -> Option<prim.RootMsg> { if m is .Kit { e } { .Some(e.clone()) } else { .None } }
 }
 
-priv struct Ws { root: prim.Root = prim.Root {}, data: async.Cache<u8, u64> = async.Cache {}, retried: u64 = 0, since: i64 = 0 }
+priv struct Ws { root: prim.Root = prim.Root {}, data: async.Cache<u8, u64> = async.Cache {}, retried: u64 = 0 }
 
 impl ui.App<Wm> for Ws {
     fn draw(s: Ws, mut v: ui.View<Wm>) {
         let t = Theme.dark().rooted(s.root)
         let node = host_under(mut v, s.root, t)
-        suspense(mut v, "price", s.data.state(0), Wm.Retry, s.root, t, SuspenseOpts { since: s.since }) { mut v =>
+        suspense(mut v, "price", s.data.state(0), Wm.Retry, s.root, t) { mut v =>
             if s.data.get(0) is .Some(price) { v.text("p", "Price $price", text_style(mut v, t, TEXT_MD, t.faces.text, t.ink)) }
         }
         host_over(mut v, s.root, t)
@@ -474,18 +474,4 @@ test "suspense: a failure says why with Retry, and a value asked for again stays
     p.app.state.data.give(0, .Err(async.Failed { why: "Offline" }), t0 + 3500 * MS)
     w_at(mut p, t0 + 3510 * MS)
     assert testing.shows(p.scene, "Price 10") && !testing.shows(p.scene, "Offline")
-}
-
-test "suspense: on a screen shown before its data, bars at once and for their least time from then" {
-    let t0 = 5000 * MS
-    // The route waited a second, then showed the screen.
-    let p = testing.open(Ws { since: t0 + 1000 * MS }, 400.0, 300.0)
-    let _ = p.app.state.data.ask(0, t0)
-    w_at(mut p, t0 + 1000 * MS)
-    assert w_bars(p)
-    p.app.state.data.give(0, .Ok(3), t0 + 1050 * MS)
-    w_at(mut p, t0 + 1100 * MS)
-    assert w_bars(p) && !testing.shows(p.scene, "Price 3")
-    w_at(mut p, t0 + 1000 * MS + SUSPENSE_HOLD)
-    assert !w_bars(p) && testing.shows(p.scene, "Price 3")
 }

@@ -19,8 +19,6 @@ pub struct Find {
     shortcut: Vec<hotkeys.Chord> = [],
     /// Which row of its list it is, for the row to be drawn at its place among what is found.
     row: u64 = 0,
-    /// How tall it is, for one that draws more than a line. 0: as tall as the others.
-    h: f32 = 0.0,
 }
 
 /// A move of the list's highlight by a key.

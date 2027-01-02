@@ -7,7 +7,7 @@ priv fn mo_day(y: i32, m: u8, d: u8) -> std.time.Date { std.time.Date { year: y,
 priv fn mo_draw(s: Kt, mut v: ui.View<Km>, t: Theme) {
     let days = prim.Days { today: mo_day(2026, 10, 15), most: mo_day(2030, 1, 1) }
     labelled(mut v, "field", "Birthday", t) { mut v => date_input(mut v, "day", "Birthday", days, s.root, t, live: s.way != "off", read_only: s.way == "read", start: if s.n > 0 { .Some(mo_day(2026, 1, 31)) } else { .None }) }
-    time_input(mut v, "time", "Meeting", s.root, t, start: .Some(prim.Clock.at(9, 30)), least: prim.Clock.at(9, 0))
+    time_input(mut v, "time", "Meeting", s.root, t, start: .Some(prim.Clock.at(9, 30)))
 }
 
 priv fn mo_on(mut s: Kt, _e: prim.RootMsg) {

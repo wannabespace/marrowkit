@@ -164,7 +164,7 @@ fn says_entry<Msg: Rooted>(mut v: ui.View<Msg>, typing: bool, e: Entry, of: ui.I
         value_at: at.to_u32(),
         value_len: (v.decl.bytes.len() - at).to_u32(),
         aux0: kind_code(e.kind) | (if e.disabled { 16u32 } else { 0u32 }) | (if e.destructive { 32u32 } else { 0u32 }) | (p.depth.to_u32() << 8u32),
-        aux1: e.h.to_bits(),
+        aux1: 0u32,
     })
     if !e.disabled && e.shortcut.len() == 1 {
         let c = hotkeys.canon(e.shortcut[0])
@@ -182,7 +182,7 @@ priv fn rows_hash(d: ui.engine.Decl, from: u64, to: u64) -> u64 {
     for m in d.marks {
         let node = m.node.to_u64()
         if m.extra != MARK_ENTRY || node < from || node >= to { continue }
-        h = (h ^ (m.aux0.to_u64() << 32 | m.aux1.to_u64()) ^ m.value_len.to_u64().wrapping_mul(8191)).wrapping_mul(std.hash.FNV_PRIME)
+        h = (h ^ m.aux0.to_u64() << 32 ^ m.value_len.to_u64().wrapping_mul(8191)).wrapping_mul(std.hash.FNV_PRIME)
         h = std.hash.fnv1a_from(h, bytes[m.value_at.to_u64()..m.value_at.to_u64() + m.value_len.to_u64()])
     }
     h
@@ -212,7 +212,6 @@ priv fn rows_in(d: ui.engine.Decl, from: u64, to: u64) -> Vec<MenuRow> {
                 disabled: m.aux0 & 16u32 != 0u32,
                 destructive: m.aux0 & 32u32 != 0u32,
                 depth: ((m.aux0 >> 8u32) & 255u32).to_u64(),
-                h: f32.from_bits(m.aux1),
             },
             of: ui.Id { bits: hex_of(words[0..16]) },
         })

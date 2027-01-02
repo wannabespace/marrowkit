@@ -8,8 +8,8 @@ priv fn percent(x: f64) -> str { "${x.to_i64()} percent" }
 priv fn euros(x: f64) -> str { "${x.to_i64()} euros" }
 
 priv fn l_draw(s: Kt, mut v: ui.View<Km>, t: Theme) {
-    slider(mut v, "one", "Volume", L_W, s.root, t, start: 40.0, says: .Some(percent), marks: [0.0, 50.0, 100.0], live: s.way != "off", read_only: s.way == "read")
-    slider_range(mut v, "two", "Least price", "Most price", L_W, s.root, t, start: .Some((20.0, 60.0)), says: .Some(euros), gap: s.n.to_f64(), live: s.way != "off", read_only: s.way == "read")
+    slider(mut v, "one", "Volume", L_W, s.root, t, start: 40.0, says: .Some(percent), marks: [0.0, 50.0, 100.0], live: s.way != "off")
+    slider_range(mut v, "two", "Least price", "Most price", L_W, s.root, t, start: .Some((20.0, 60.0)), says: .Some(euros), gap: s.n.to_f64(), live: s.way != "off")
     button(mut v, "next", "Next", .Some(Km.Do { what: "next" }), t, kind: .Outline)
 }
 
@@ -142,17 +142,11 @@ test "slider: it runs from right to left where the words do, and Up is still mor
     assert std.f32.abs(knob.x + knob.w / 2.0 - x) <= 1.0
 }
 
-test "slider: a reader hears each thumb's name and value; read only its keys do nothing, off it is no stop" {
-    let p = l_open("read")
+test "slider: a reader hears each thumb's name and value, and off it is no stop" {
+    let p = l_open()
     let (first, last) = (slider_thumb(k_page(), "one", 0), slider_thumb(k_page(), "two", 1))
-    assert testing.node(p.scene, first) is .Some(n) && (n.value == "Volume, 40 percent" && n.flags & ui.READ_ONLY != 0u8)
+    assert testing.node(p.scene, first) is .Some(n) && n.value == "Volume, 40 percent"
     assert testing.node(p.scene, last) is .Some(n) && (n.value == "Most price, 60 euros")
-    p.tab()
-    assert p.scene.focused() == first
-    p.key(.Right)
-    l_down(mut p, "one", 90.0)
-    l_up(mut p, "one", 90.0)
-    assert l_one(p) == 40.0
     let q = l_open("off")
     q.tab()
     assert q.scene.focused() == q.get(.Button, "Next").id

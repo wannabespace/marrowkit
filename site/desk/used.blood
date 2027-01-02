@@ -67,7 +67,7 @@ priv struct Used {
     // in: textarea
     note: str = "",
     // in: combobox
-    bird: str = "",
+    bird: str = "", towns: Vec<str> = ["Kyiv", "Lviv"],
     // in: table
     birds: Vec<Vec<str>> = [["Heron", "12"], ["Wren", "4"]], picked: Vec<u64> = [],
     // in: calendar, date-picker, date-input
@@ -178,6 +178,9 @@ priv fn used_draw(a: Used, mut v: ui.View<Umsg>, t: Theme, r: prim.Root) {
                 hotkeys.on(mut v, hotkeys.ch('k', cmd: true), Umsg.Commands)
                 // in: combobox
                 combobox_of(mut v, "bird", "Bird", ["Heron", "Wren", "Kite"], 240.0, r, t, value: .Some(a.bird.clone()), placeholder: "Pick a bird")
+                combobox_input(mut v, "town", "Town", 240.0, r, t, asks: true) // the app searches: the rows are its own
+                // in: trigger-menu
+                textarea(mut v, "reply", "Reply", 320.0, r, t, placeholder: "Type / for what it can do")
                 // in: table
                 let order = if r.sort_of("birds") is .Some((k, down)) { prim.rows_by([b[k].clone() for b in a.birds], down) } else { [i for i in 0..a.birds.len()] }
                 table(mut v, "birds", "Birds", [TableColumn { name: "Bird", w: 160.0 }, TableColumn { name: "Seen", w: 60.0, right: true }], order, 240.0, 146.0, r, t,
@@ -238,6 +241,10 @@ priv fn used_draw(a: Used, mut v: ui.View<Umsg>, t: Theme, r: prim.Root) {
             context_menu_content(mut v, r, t) { mut v => menu_item_of(mut v, "open", "Open", r, t) }
             // in: command
             command_content(mut v, "find", "Type a command", r, t) { mut v => command_item_of(mut v, "new", "New note", r, t) }
+            // in: combobox
+            combobox_content(mut v, "town", r, t) { mut v => for name in a.towns { combobox_item_of(mut v, name, name, r, t) } }
+            // in: trigger-menu
+            trigger_menu_content(mut v, "do", "reply", "/", r, t, first: true, clears: true) { mut v => trigger_menu_item_of(mut v, "archive", "Archive", r, t) }
             // in: date-picker
             date_picker_content(mut v, "due", r, t)
             // in: dock
@@ -330,6 +337,9 @@ priv fn used_update(mut a: Used, move m: Umsg, mut r: prim.Root, mut c: ui.Cmds<
             if r.took("find") == .Some("new") { a.name = "" }
             // in: combobox
             if r.changed<str>("bird") is .Some(key) { a.bird = key }
+            if r.typed_in("town") is .Some(words) { a.towns = [name.clone() for name in ["Kyiv", "Lutsk", "Lviv"] if name.starts_with(words)] } // or ask a server
+            // in: trigger-menu
+            if r.took("do") == .Some("archive") { r.toast("Archived") }
             // in: table
             if r.changed<Vec<u64>>("birds") is .Some(rows) { a.picked = rows }
             if r.took("birds") is .Some(row) { a.name = row } // Enter, or a double press

@@ -763,24 +763,12 @@ pub fn scenarios() -> Vec<Scenario> {
     })
     // What can be reached and read, and not changed
     out.push(Scenario {
-        id: "read-only-check",
-        of: [.Checkbox, .Switch],
-        from: "read",
-        legs: [Leg { steps: [to(.Before), key("Tab"), key("Space")], then: [focus(item(0)), .Nothing, .On { is: false }] }, Leg { steps: [press(item(0))], then: [.Nothing, .On { is: false }] }],
-    })
-    out.push(Scenario {
         id: "read-only-value",
-        of: [.Slider, .Number],
+        of: [.Number],
         from: "read",
         legs: [Leg { steps: [to(.Before), key("Tab"), key("Up"), key("End")], then: [.Nothing, .Value { is: "30" }] }, Leg { steps: [key("Tab")], then: [focus(.After)] }],
     })
-    // One that is always on, and a menu's row whose menu is shut
-    out.push(Scenario {
-        id: "toggles-firm",
-        of: [.Toggles],
-        from: "firm",
-        legs: [Leg { steps: [to(item(1)), key("Space")], then: [.Nothing] }, Leg { steps: [key("Right"), key("Space")], then: [did("toggle 2")] }],
-    })
+    // A menu's row whose menu is shut
     out.push(Scenario {
         id: "menu-shortcut-shut",
         of: [.Menu],

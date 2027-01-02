@@ -61,8 +61,26 @@ What no page, example or app called is gone. The names marked * are still there 
 | `kit` | `title_text(mut v, key, text, t)` | `v.text` in a style of your own, then `v.describe_heading()` |
 | `kit` | `tab_rename(…)` | keep your copy of it, or draw `title_field` in the tab's place |
 | `kit` | `combobox_field`, `command_field`, `date_picker_field`, `moment_field`, `sidebar_edge`, `sidebar_side`, `sidebar_main`, `sidebar_scroll`, `sidebar_row` * | `r.part(key, part)` |
-| `kit` | `gap:` of `toolbar` and `button_group` | nothing: 2 points in a toolbar, which had 4 once it was given a size, and 4 in a group |
 | `kit` | `avatar_initials`, `hue_of`, `modal_over`, `markdown_held`, `drop_bar` * | nothing: the components call them |
+
+And options that no page, example or app set:
+
+| Component | Was | Is |
+|---|---|---|
+| `checkbox`, `switch`, `radio_group`, `segmented`, `toggle`, `slider`, `slider_range`, the select, a menu's checks and radios | `read_only:` | `live: false`, or a `value:` that the app does not change. What holds text keeps it |
+| `time_input` | `least:`, `most:` | `refused:`, when the app finds the time too early or too late |
+| `accordion` | `firm:` | `r.refuse()` when `r.changed<Vec<str>>(key)` is empty |
+| `toggle_group` | `one:`, `firm:` | `segmented` for always one, else `r.refuse()` |
+| `toggle_group`, `dialog_close` | `size:` | give it `t.sized(.Sm)` in place of `t` |
+| `toolbar`, `button_group` | `gap:` | nothing: 2 points in a toolbar, which had 4 once it was given a size, and 4 in a group |
+| `meter` | `least:` | take it from the value and from `most:` |
+| `sidebar` | `start:` | `value:`, or `r.set(key, false)` |
+| `icon` | `turn:` | nothing: it turned the kit's own marks alone |
+| `ask_card_of` | `fade:` | nothing; `ask_card` has it |
+| `suspense` | `since:` | nothing: bars stay their least time from when the data was asked for |
+| `run` | `idle_ms:` | nothing: it was and is a minute |
+| rows of a menu, a select, a combobox and a command menu, `prim.Entry`, `prim.Find` | `h:` | nothing: a row is one line, and a searched one has `detail:` for more words |
+| `trigger_menu_content` | `w:` | nothing: 220 points |
 
 `marrow` reads a Mac's program by itself: `otool`, `vtool` and `lipo` are no longer asked for.
 
@@ -232,7 +250,7 @@ different. These public names changed, each because the old one misled or was no
 | `kit` | `radio_group(…, at, live, t, pick)`, `toggles(…, on, w, live, t, toggle)` | the same without `live`, with `live:` | live unless the call says not |
 | `kit` | `labelled(v, key, label, hint, error, t, body)` | `labelled(v, key, label, t, …) { body }` with `hint:`, `error:` | most fields have neither |
 | `kit` | `empty_state(v, key, bits, title, text, t, body)` | `empty_state(v, key, title, t, …) { body }` with `bits:`, `text:` | |
-| `kit` | `meter(v, key, name, value, least, most, words, w, t)` | `meter(v, key, name, value, w, t, …)` with `least:`, `most:`, `words:` | 0 to 100 when left out, as Base UI's |
+| `kit` | `meter(v, key, name, value, least, most, words, w, t)` | `meter(v, key, name, value, w, t, …)` with `most:`, `words:` | 0 to 100 when left out, as Base UI's |
 | `kit` | `tile(v, i, name, under, said, checked, lit, live, msg, w, t)` | `tile(v, i, name, checked, msg, w, t, …)` with `under:`, `said:`, `lit:`, `live:` | three booleans in a row said nothing |
 | `kit` | `tabbed(…, at, by_press, w, t, pick, body)` | `tabbed(…, at, w, t, pick, …) { body }` with `by_press:` | |
 | `kit` | `section_label(v, key, symbol, text, rule, pad, t, glide)` | `section_label(v, key, text, t, …)` with `symbol:`, `rule:`, `pad:`, `glide:` | |
@@ -315,7 +333,7 @@ An app with a loop of its own keeps the calls it had, under the names below.
 | `kit` | a `prim.Popup` and a message of yours for each dialog and menu | `r.open(name)`, `r.close(name, value)`, `r.answer(name)`, `r.took(e, name, rows)`, `r.is_open(name)` | the root holds what is open by its name |
 | `kit` | `prim.context(…)` on a row, a `prim.Context` in your state | `context_area(mut v, thing, r)`, `context_menu(mut v, rows, r, t)`, `r.context_for(e)`, `r.context_took(e, rows)` | the same |
 | `kit` | `Combobox.on`, `DatePicker.on`, `Command.on`, `sidebar_on` with the boxes they need | `r.combo(e, name, mut c)`, `r.date(e, name, mut p)`, `r.command(e, name, mut c)`, `r.side(e, name, mut s, row_h)` | the root knows where each was drawn |
-| `kit` | `suspense(v, key, phase, w, h, retry, t) { body }` | `suspense(v, key, state, retry, r, t, …) { body }` with `w:`, `h:`, `since:`; `SuspenseOpts` | it takes the `async.State` of a question and works out the phase; Retry sends your message |
+| `kit` | `suspense(v, key, phase, w, h, retry, t) { body }` | `suspense(v, key, state, retry, r, t, …) { body }` with `w:`, `h:`; `SuspenseOpts` | it takes the `async.State` of a question and works out the phase; Retry sends your message |
 | `kit` | `State`, `item`, `ItemKind`, `ItemLook`, `Size`, `Now`, `level` | `ButtonState`, `list_item`, `ListItemKind`, `ListItemOpts`, `ThemeSize`, `ThemeNow`, `text_level` | an app has a `State` and an `item` of its own |
 | `kit` | `seam`, `initials`, `Span` | `tab_seam`, `avatar_initials`, `TextSpan` | the same |
 | `testing` | `walk` and `assert_model` of a state with `Eq` | of any that can be copied | an app's state may keep what cannot be compared |
@@ -333,7 +351,7 @@ An app with a loop of its own keeps the calls it had, under the names below.
 | `prim` | | `on_leave(mut v, msg)`, `Root.left(id)` | new: the keyboard left a field, said once |
 | `prim` | `DateDid` | with `Typed` | a date said nothing while it was typed in: an exhaustive `match` on `DateDid` gets an arm |
 | `rx` | the package: `Reactor`, `Signal`, `Memo`, `Effect`, `Stamp` | none | an app's state is a plain struct, and what is worked out from it a plain field set where the data changes ([State](https://marrowkit.com/guides/state)). Take `rx` out of `package.blood`; an app that used `Stamp` to tell whether to draw again keeps a copy of its thirty lines |
-| `router` | `History.hold`, `land`, `held` | `History.wait(to, coming, now)`, `settle(coming, now)`, `waiting()`, with `wait_due()`, `early_at()` and `WAIT_DELAY` | a screen that waits for its data: the old one stays a second, then the new one shows what it waits for |
+| `router` | `History.hold`, `land`, `held` | `History.wait(to, coming, now)`, `settle(coming, now)`, `waiting()`, with `wait_due()` and `WAIT_DELAY` | a screen that waits for its data: the old one stays a second, then the new one shows what it waits for |
 | `kit` | `Markdown { tint: … }` | `Markdown.set(text, whole, tint)` | a function kept in the state kept an app's whole state out of `run`; it is given where the text is read |
 
 ### If you fetched it before 30 December 2026

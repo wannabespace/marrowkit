@@ -256,8 +256,7 @@ fn Root.date_open(r: Root, name: str) -> Option<DatePicker> {
     if r.values[i].inner is Inner.Date { p } && p.open { .Some(p.clone()) } else { .None }
 }
 
-/// Whether what is in the date picker, the date input or the time input `key` is no day or time that can
-/// be chosen.
+/// Whether what is in the date picker or the date input `key` is no day that can be chosen.
 pub fn Root.refused(r: Root, key: str) -> bool {
     if r.kept_named(key, .Moment) is .Some(i) { return r.values[i].inner is Inner.Moment { on, .. } && moment_off(on, r.values[i].value) }
     let .Some(i) = r.kept_named(key, .Date) else { return false }
@@ -382,7 +381,7 @@ fn Root.finds_of(r: Root, name: str, page: str = "") -> Vec<Find> {
                 group = e.label.clone()
                 continue
             }
-            out.push(Find { key: e.key.clone(), label: e.label.clone(), words: if e.words.is_empty() { [] } else { [e.words.clone()] }, group: group.clone(), off: e.disabled, shortcut: e.shortcut.clone(), row: i, h: e.h })
+            out.push(Find { key: e.key.clone(), label: e.label.clone(), words: if e.words.is_empty() { [] } else { [e.words.clone()] }, group: group.clone(), off: e.disabled, shortcut: e.shortcut.clone(), row: i })
         }
     }
     out

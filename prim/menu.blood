@@ -47,8 +47,6 @@ pub struct Entry {
     destructive: bool = false,
     /// How deeply it is nested: 0 for the menu's own rows, 1 for a submenu's.
     depth: u64 = 0,
-    /// How tall it is, for a row that draws more than a line. 0: as tall as its kind.
-    h: f32 = 0.0,
     /// Other words a search finds the row by.
     words: str = "",
 }

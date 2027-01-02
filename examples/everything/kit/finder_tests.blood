@@ -323,3 +323,38 @@ test "command: shut, a row's shortcut still runs it" {
     k_key(mut p, .Char { ch: 'n' }, ui.Mods { cmd: true })
     assert p.app.state.did == ["new"] && !cmd_open(p)
 }
+
+// ---- The app searches ----
+
+priv const ASKING: [str; 5] = ["one", "some", "free", "cmd", "at"]
+
+priv fn asks_draw(s: Kt, mut v: ui.View<Km>, t: Theme) {
+    combobox_input(mut v, "one", "One", 200.0, s.root, t, asks: true)
+    combobox_chips(mut v, "some", "Some", 200.0, s.root, t, asks: true)
+    autocomplete_input(mut v, "free", "Free", 200.0, s.root, t, asks: true)
+    textarea(mut v, "note", "Note", 200.0, s.root, t)
+}
+priv fn asks_over(s: Kt, mut v: ui.View<Km>, t: Theme) {
+    for k in ["one", "some", "free"] { combobox_content(mut v, k, s.root, t) { mut v => for x in s.did { combobox_item_of(mut v, x, x, s.root, t) } } }
+    command_content(mut v, "cmd", "Search", s.root, t, asks: true) { mut v => for x in s.did { command_item_of(mut v, x, x, s.root, t) } }
+    trigger_menu_content(mut v, "at", "note", "@", s.root, t, asks: true) { mut v => for x in s.did { trigger_menu_item_of(mut v, x, x, s.root, t) } }
+}
+priv fn asks_on(mut s: Kt, _e: prim.RootMsg) {
+    for k in ASKING { if s.root.typed_in(k) is .Some(words) {
+        s.way = "$k: $words"
+        s.did = ["Result ${words.len()}"]
+    } }
+}
+
+test "asks: the app hears what is typed, and the rows it then draws show though they have nothing of it" {
+    for k in ASKING {
+        let p = k_open(Kt { draw: asks_draw, over: .Some(asks_over), on: .Some(asks_on), did: ["Recent"] }, 640.0, 480.0)
+        if k == "cmd" {
+            p.app.state.root.open("cmd")
+            p.redraw()
+            k_rest(mut p)
+        } else { k_focus(mut p, if k == "at" { textarea_field(k_page(), "note") } else { combobox_field(k_page(), k) }) }
+        k_write(mut p, if k == "at" { "@zz" } else { "zz" })
+        assert p.app.state.way == "$k: zz" && testing.shows(p.scene, "Result 2") && !testing.shows(p.scene, "Recent")
+    }
+}

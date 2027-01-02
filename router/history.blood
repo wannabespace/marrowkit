@@ -51,8 +51,6 @@ pub struct History<R: Discard> {
     /// A navigation that waits for its data (see `wait`), and when it began to.
     priv held: Option<R> = .None
     priv held_at: i64 = 0
-    /// When a route was last shown before its data came, or 0.
-    priv early_at: i64 = 0
     /// The original home, while `replace` has put another route at index 0.
     priv home: Option<R> = .None
 }
@@ -85,7 +83,6 @@ pub fn History.can_forward<R>(h: History<R>) -> bool { h.at + 1 < h.stack.len() 
 /// The routes Forward led to are dropped, and so is a held navigation.
 pub fn History.push<R: std.Eq>(mut h: History<R>, move to: R) -> bool {
     h.held = .None
-    h.early_at = 0
     if h.stack[h.at] == to { return false }
     h.stack.truncate(h.at + 1)
     h.stack.push(move to)
@@ -104,7 +101,6 @@ pub fn History.push<R: std.Eq>(mut h: History<R>, move to: R) -> bool {
 /// the original home.
 pub fn History.replace<R: std.Eq>(mut h: History<R>, move to: R) {
     h.held = .None
-    h.early_at = 0
     let replacing_home_first_time = h.at == 0 && h.home is .None
     if replacing_home_first_time {
         let original = h.stack.remove(0) ?? return
@@ -120,7 +116,6 @@ pub fn History.replace<R: std.Eq>(mut h: History<R>, move to: R) {
 /// Goes one route back. Returns false at home.
 pub fn History.back<R>(mut h: History<R>) -> bool {
     h.held = .None
-    h.early_at = 0
     if h.at == 0 { return false }
     h.at -= 1
     true
@@ -129,7 +124,6 @@ pub fn History.back<R>(mut h: History<R>) -> bool {
 /// Goes one route forward. Returns false when nothing is ahead.
 pub fn History.forward<R>(mut h: History<R>) -> bool {
     h.held = .None
-    h.early_at = 0
     if h.at + 1 >= h.stack.len() { return false }
     h.at += 1
     true
@@ -140,7 +134,6 @@ pub fn History.forward<R>(mut h: History<R>) -> bool {
 /// The routes it leaves are dropped, like a closed panel: Forward does not lead back to them.
 fn History.back_to<R>(mut h: History<R>, keep: R -> bool) -> bool {
     h.held = .None
-    h.early_at = 0
     let before = h.at
     while h.at > 0 && !keep(h.stack[h.at]) { h.at -= 1 }
     if h.at == before { return false }
@@ -151,7 +144,6 @@ fn History.back_to<R>(mut h: History<R>, keep: R -> bool) -> bool {
 /// Goes home and drops every other route. Returns false when it was already there with nothing else kept.
 pub fn History.reset<R>(mut h: History<R>) -> bool {
     h.held = .None
-    h.early_at = 0
     let moved = h.stack.len() > 1
     h.stack.truncate(1)
     h.at = 0
@@ -230,16 +222,9 @@ fn History.settle<R: std.Eq>(mut h: History<R>, coming: bool, now: i64) -> bool 
     if coming && now - h.held_at < WAIT_DELAY { return false }
     let held = move h.held
     h.held = .None
-    h.early_at = 0
     let to = held ?? return false
-    let went = h.push(move to)
-    h.early_at = if coming { now } else { 0 }
-    went
+    h.push(move to)
 }
 
 /// When `settle` will go on without the data, for a loop to wake then; 0 with nothing waiting.
 fn History.wait_due<R>(h: History<R>) -> i64 { if h.held is .Some(_) { h.held_at + WAIT_DELAY } else { 0 } }
-
-/// When the current route was shown before its data came, or 0 when it was not: what stood in
-/// for the data should stay a least time from then, so it never flickers.
-fn History.early_at<R>(h: History<R>) -> i64 { h.early_at }

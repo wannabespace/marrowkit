@@ -21,11 +21,9 @@ enum SuspensePhase {
 const SUSPENSE_DELAY: i64 = 120000000
 const SUSPENSE_HOLD: i64 = 400000000
 
-/// What stands there at `now`. A screen shown at `since`, before its value came (0: it was not), shows bars at once, and keeps them
-/// their least time from then.
-fn suspense_phase(s: async.State, now: i64, since: i64 = 0) -> SuspensePhase {
+/// What stands there at `now`.
+fn suspense_phase(s: async.State, now: i64) -> SuspensePhase {
     if !s.has && !s.error.is_empty() { return .Failed }
-    if since > 0 && (!s.has || now < since + SUSPENSE_HOLD) { return .Fallback }
     if !s.has { return if s.asked_at == 0 || now - s.asked_at < SUSPENSE_DELAY { .Waiting } else { .Fallback } }
     // Bars that had appeared before the first answer stay their least time. One asked again shows all the while.
     let appeared = s.first && s.settled_at - s.asked_at >= SUSPENSE_DELAY
@@ -88,9 +86,6 @@ pub struct SuspenseOpts {
     w: f32 = 320.0,
     /// How tall that is.
     h: f32 = 96.0,
-    /// When the screen came up before its data, if it did (`router.History.early_at`): the bars
-    /// then stay `SUSPENSE_HOLD` from that moment, not from when the data was asked for.
-    since: i64 = 0,
 }
 
 /// A suspense boundary: `body` drawn once there is an answer, and until then what stands in its place. `s` is what the app's cache
@@ -120,20 +115,18 @@ pub fn suspense<Msg: std.Clone>(
     // What stands in the content's place is drawn by a function of its own: a closure here that
     // held `s` or `retry` would, in Blood 0.0.26, take them from the caller's state for good.
     suspense_until(mut v, key, s, retry.clone(), r, t, o)
-    if suspense_phase(s, r.now(), o.since) == .Shown { body(mut v) }
+    if suspense_phase(s, r.now()) == .Shown { body(mut v) }
 }
 
 /// What stands in the content's place: nothing, bars, or the failure over Retry. It asks the
 /// loop for the frame in which that changes.
 priv fn suspense_until<Msg: std.Clone>(mut v: ui.View<Msg>, key: str, s: async.State, move retry: Msg, r: prim.Root, t: Theme, o: SuspenseOpts) {
     let now = r.now()
-    let phase = suspense_phase(s, now, o.since)
+    let phase = suspense_phase(s, now)
     if phase == .Shown { return }
     // The frame in which a blank turns to bars, or held bars to the content.
     if phase == .Waiting && s.asked_at > 0 { prim.wake_at(mut v, s.asked_at + SUSPENSE_DELAY) }
-    if phase == .Fallback && s.has {
-        prim.wake_at(mut v, if o.since > 0 && now < o.since + SUSPENSE_HOLD { o.since + SUSPENSE_HOLD } else { s.asked_at + SUSPENSE_DELAY + SUSPENSE_HOLD })
-    }
+    if phase == .Fallback && s.has { prim.wake_at(mut v, s.asked_at + SUSPENSE_DELAY + SUSPENSE_HOLD) }
     if phase != .Failed {
         suspense_with(mut v, key, phase, o.w, o.h, t) { mut _v => }
         return

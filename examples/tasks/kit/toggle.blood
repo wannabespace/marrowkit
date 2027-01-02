@@ -19,8 +19,6 @@ pub struct ToggleOpts {
     start: bool = false
     /// Off, it is dimmed and takes no input.
     live: bool = true
-    /// It can be reached, read and copied, and not changed.
-    read_only: bool = false
     /// How it looks.
     kind: ToggleKind = ToggleKind.Default
     /// How large it is.
@@ -40,7 +38,7 @@ fn toggle_surface(t: Theme, kind: ToggleKind, live: bool, on: bool) -> ui.Style 
 @inline
 pub fn toggle<Msg: prim.Rooted + std.Clone + std.Storable>(mut v: ui.View<Msg>, key: str, r: prim.Root, t: Theme, o: ToggleOpts = ToggleOpts {}, body: |mut ui.View<Msg>| -> ()) {
     v.row(key, ui.Box { w: .Hug, h: .Fixed { pt: toggle_h(o.size, t) }, min_w: toggle_h(o.size, t) }) { mut v =>
-        let w = prim.holds<Msg, bool>(mut v, r, key, .Alone, o.value, o.start, (prim.Rules { live: o.live, read_only: o.read_only }).bits())
+        let w = prim.holds<Msg, bool>(mut v, r, key, .Alone, o.value, o.start, (prim.Rules { live: o.live }).bits())
         v.row("box", ui.Box {
             style: v.style(toggle_surface(t, o.kind, o.live, w.on())),
             w: .Fill,
@@ -61,14 +59,8 @@ pub struct ToggleGroupOpts {
     value: Option<Vec<str>> = .None
     /// What it is at first, while the root keeps it.
     start: Vec<str> = []
-    /// Only one is on at a time.
-    one: bool = false
-    /// The last one on cannot be turned off.
-    firm: bool = false
     /// Off, it is dimmed and takes no input.
     live: bool = true
-    /// How large it is.
-    size: ThemeSize = ThemeSize.Default
 }
 
 /// Things each on or off by itself, side by side in a row `w` wide and named `name`: a
@@ -78,8 +70,8 @@ pub struct ToggleGroupOpts {
 /// and End go about in it and change nothing; a press, Space or Enter turns the one it is on.
 @inline
 pub fn toggle_group<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, name: str, w: f32, r: prim.Root, t: Theme, o: ToggleGroupOpts = ToggleGroupOpts {}, body: |mut ui.View<Msg>| -> ()) {
-    v.row(key, ui.Box { style: v.style(ui.Style { opacity: if o.live { 1.0 } else { t.dim() } }), w: .Fixed { pt: w }, h: .Fixed { pt: toggle_h(o.size, t) }, gap: SPACE_2 }) { mut v =>
-        let _ = prim.holds<Msg, Vec<str>>(mut v, r, key, .Toggles, o.value, o.start, (prim.Rules { many: !o.one, firm: o.firm, live: o.live }).bits())
+    v.row(key, ui.Box { style: v.style(ui.Style { opacity: if o.live { 1.0 } else { t.dim() } }), w: .Fixed { pt: w }, h: .Fixed { pt: t.size.h() }, gap: SPACE_2 }) { mut v =>
+        let _ = prim.holds<Msg, Vec<str>>(mut v, r, key, .Toggles, o.value, o.start, (prim.Rules { many: true, live: o.live }).bits())
         v.describe(0u8, name)
         prim.group(mut v, .Some(prim.Arrows.Across))
         body(mut v)
