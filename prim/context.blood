@@ -74,7 +74,7 @@ fn Context.open(c: Context) -> bool { c.menu.open() }
 /// The thing the message `m` is about, or "" when there is none.
 ///
 /// Call it before `Context.on` to pick the menu entries to pass.
-fn Context.target_of(c: Context, m: ContextMsg, r: Root) -> str {
+priv fn Context.target_of(c: Context, m: ContextMsg, r: Root) -> str {
     match m {
         ContextMsg.Open { target, .. } => target.clone(),
         ContextMsg.Reopen { x, y, .. } => r.context_at(x, y) ?? "",
@@ -164,12 +164,12 @@ fn context_held(e: ui.InputEvent) -> Option<ContextMsg> {
 /// Marks the node just declared as belonging to the thing `target`.
 ///
 /// A secondary press on it while another context menu is open then opens its own menu.
-fn context_mark<Msg>(mut v: ui.View<Msg>, target: str) {
+priv fn context_mark<Msg>(mut v: ui.View<Msg>, target: str) {
     if put_mark(mut v, CONTEXT, 0u32) is .Some(k) { word_mark(mut v, k, target) }
 }
 
 /// The message with which the event `e` asks for the context menu of `target`, if it asks for one.
-fn context_request(e: ui.InputEvent, target: str) -> Option<ContextMsg> {
+priv fn context_request(e: ui.InputEvent, target: str) -> Option<ContextMsg> {
     match e.kind {
         ui.InputKind.Down { button, .. } => {
             let secondary = button == ui.Button.Right || (button == ui.Button.Left && e.mods.ctrl)

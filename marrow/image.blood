@@ -5,16 +5,16 @@ namespace marrow
 // image's as its readers on other systems describe it. No Mac's tool is imitated further than one file needs.
 
 /// One thing of a volume. The folder it is in comes before it, by its place in the list; ROOT for the top.
-struct Item { name: str, within: u64 = ROOT, kind: Held, mode: u32 = 493 }
+priv struct Item { name: str, within: u64 = ROOT, kind: Held, mode: u32 = 493 }
 
 /// What an item is: a folder, a link and where it leads, or a file of len bytes, read from a file or given.
-enum Held { Folder, Link(str), File { from: str, len: u64 }, Given(Vec<u8>) }
+priv enum Held { Folder, Link(str), File { from: str, len: u64 }, Given(Vec<u8>) }
 
 /// The top of the volume, as a place in its list.
-const ROOT: u64 = 18446744073709551615
+priv const ROOT: u64 = 18446744073709551615
 
 /// The number an item has on the volume: macOS keeps those below 16 for itself.
-fn number_of(place: u64) -> u32 { if place == ROOT { 2 } else { (place + 16).to_u32() } }
+priv fn number_of(place: u64) -> u32 { if place == ROOT { 2 } else { (place + 16).to_u32() } }
 
 priv const BLOCK: u64 = 4096
 priv const NODE: u64 = 8192
@@ -244,10 +244,10 @@ priv fn four_bytes(n: u64) -> Vec<u8> {
 }
 
 /// A volume laid out: all that stands before the files' own bytes, where each file's begin, and how long the whole is.
-struct Volume { front: Vec<u8>, blocks: u64, tail: Vec<u8> }
+priv struct Volume { front: Vec<u8>, blocks: u64, tail: Vec<u8> }
 
 /// The volume called name that holds items, made at date, in seconds since 1970. .None when it holds too many.
-fn volume(name: str, items: Vec<Item>, date: u64) -> Option<Volume> {
+priv fn volume(name: str, items: Vec<Item>, date: u64) -> Option<Volume> {
     let when = (date + SINCE_1904).to_u32()
     // The catalog's length does not hang on where the files lie, so it is made twice: to be measured, and to be kept.
     let sized = catalog(records_of(name, items, when, 0))?
@@ -335,7 +335,7 @@ priv const PIECE: u64 = 262144
 priv const SECTOR: u64 = 512
 
 /// The sum an image is checked by, CRC-32, a table of which is made once.
-struct Sum { table: Vec<u32>, now: u32 }
+priv struct Sum { table: Vec<u32>, now: u32 }
 
 fn Sum.new() -> Sum {
     let table: Vec<u32> = []
@@ -356,7 +356,7 @@ fn Sum.add(mut s: Sum, bytes: [u8]) {
 fn Sum.value(s: Sum) -> u32 { s.now ^ 4294967295 }
 
 /// An image being written: what is compressed so far, the piece being filled, and where each piece went.
-struct Image { out: std.bytes.Bytes, piece: std.bytes.Bytes, runs: Vec<(u32, u64, u64, u64, u64)>, sector: u64, raw: Sum }
+priv struct Image { out: std.bytes.Bytes, piece: std.bytes.Bytes, runs: Vec<(u32, u64, u64, u64, u64)>, sector: u64, raw: Sum }
 
 fn Image.new() -> Image {
     Image { out: std.bytes.Bytes.new(), piece: std.bytes.Bytes.new(), runs: [], sector: 0, raw: Sum.new() }

@@ -159,9 +159,9 @@ fn divides<Msg: std.Clone>(
 /// How a divider is oriented: whether it is between panes side by side, whether its own pane comes
 /// after it, and whether the layout is right to left.
 @derive(Copy)
-struct Way { across: bool, far: bool, rtl: bool }
+priv struct Way { across: bool, far: bool, rtl: bool }
 
-fn divider_input(d: Divider, room: Room, e: ui.InputEvent, way: Way) -> Option<DividerMsg> {
+priv fn divider_input(d: Divider, room: Room, e: ui.InputEvent, way: Way) -> Option<DividerMsg> {
     let (across, far, rtl) = (way.across, way.far, way.rtl)
     // The position along the axis in the direction in which the pane grows. In a right-to-left
     // layout that direction is reversed.

@@ -19,7 +19,7 @@ priv const BAYER: [u64; 16] = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13
 priv const DITHER_STEPS: u64 = 16
 
 /// How many of a tile's 16 cells are on at `level` (from 0 to 1, clamped), rounded to the nearest.
-fn dither_steps(level: f32) -> u64 {
+priv fn dither_steps(level: f32) -> u64 {
     if !(level > 0.0) { return 0 }
     if level >= 1.0 { return DITHER_STEPS }
     (level * 16.0 + 0.5).to_f64().to_u64()
@@ -35,16 +35,16 @@ fn dither_on(level: f32, x: u64, y: u64) -> bool {
 /// run, because its on cells are either adjacent (possibly wrapping round the edge of the tile) or
 /// every second cell. So a row can be drawn as one dashed line.
 @derive(Copy, Eq)
-struct DitherRun { start: u64, len: u64, period: u64 }
+priv struct DitherRun { start: u64, len: u64, period: u64 }
 
 /// The run of row `y` at `level`. An empty row has a `len` of 0, and a full row has `len ==
 /// period`.
-fn dither_row(level: f32, y: u64) -> DitherRun {
+priv fn dither_row(level: f32, y: u64) -> DitherRun {
     run_of([dither_on(level, 0, y), dither_on(level, 1, y), dither_on(level, 2, y), dither_on(level, 3, y)])
 }
 
 /// The run of column `x` at `level`, reading down the tile the way `dither_row` reads across it.
-fn dither_col(level: f32, x: u64) -> DitherRun {
+priv fn dither_col(level: f32, x: u64) -> DitherRun {
     run_of([dither_on(level, x, 0), dither_on(level, x, 1), dither_on(level, x, 2), dither_on(level, x, 3)])
 }
 

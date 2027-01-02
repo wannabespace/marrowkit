@@ -7,21 +7,21 @@ priv const BARE_MAIN: str = r#"namespace {pkg}
 // A window on Blood's own ui: blood guide ui says what else there is.
 
 @derive(Copy, Eq)
-enum Msg { Press }
+priv enum Msg { Press }
 
 @derive(Copy)
 pub struct App { times: u64 = 0 }
 
-fn main() -> u8 { provide { ui.WindowHost } { ui.app.run("{title}", 480.0, 320.0, App {}, draw, on) } }
+priv fn main() -> u8 { provide { ui.WindowHost } { ui.app.run("{title}", 480.0, 320.0, App {}, draw, on) } }
 
-fn draw(a: App, mut v: ui.View<Msg>) {
+priv fn draw(a: App, mut v: ui.View<Msg>) {
     v.col("page", ui.Box { w: .Fill, h: .Fill, gap: 12.0, pad: ui.Insets { left: 24.0, top: 24.0, right: 24.0, bottom: 24.0 } }) { mut v =>
         v.label("Pressed ${a.times} times")
         v.button("press", "Press", Msg.Press)
     }
 }
 
-fn on(mut a: App, move msg: Msg, mut _c: ui.Cmds<Msg>) { match msg { .Press => a.times += 1 } }
+priv fn on(mut a: App, move msg: Msg, mut _c: ui.Cmds<Msg>) { match msg { .Press => a.times += 1 } }
 "#
 
 priv const BARE_MANIFEST: str = r#"Package {

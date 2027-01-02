@@ -12,43 +12,43 @@ namespace prim
 /// Mark bit: selectable text. The pointer is the I-beam over it.
 const READS: u32 = 1u32
 /// Mark bit: a link. The pointer is the hand over it.
-const LINK: u32 = 2u32
+priv const LINK: u32 = 2u32
 /// Mark bit: an editor the app draws itself, which `ui` does not know as a field.
-const TYPES: u32 = 4u32
+priv const TYPES: u32 = 4u32
 /// Mark bit: a surface that keeps focus and never gets a focus ring.
-const QUIET: u32 = 8u32
+priv const QUIET: u32 = 8u32
 /// Mark bit: the pointer is the horizontal resize cursor over it.
 const RESIZE_EW: u32 = 16u32
 /// Mark bit: the pointer is the vertical resize cursor over it.
 const RESIZE_NS: u32 = 32u32
 /// Mark bit: an editor that has a selection, so its caret is hidden.
-const RANGED: u32 = 64u32
+priv const RANGED: u32 = 64u32
 /// Mark bit: a node a panel is placed against. The root keeps its box each frame (`Root.rect`).
-const ANCHOR: u32 = 128u32
+priv const ANCHOR: u32 = 128u32
 /// Mark bit: a control that has a tooltip. Its stamp is 1 for one with an arrow.
-const TIP: u32 = 256u32
+priv const TIP: u32 = 256u32
 /// Mark bit: a screen of the app (`screen`).
-const SCREEN: u32 = 512u32
+priv const SCREEN: u32 = 512u32
 /// Mark bit: a screen's heading (`heading`).
-const HEADING: u32 = 1024u32
+priv const HEADING: u32 = 1024u32
 /// Mark bit: the node where `root` binds its keys.
-const KEYS: u32 = 2048u32
+priv const KEYS: u32 = 2048u32
 /// Mark bit: the control that gets focus when the panel it is in opens (`autofocus`).
-const FIRST: u32 = 536870912u32
+priv const FIRST: u32 = 536870912u32
 /// Mark bit: a thing with a context menu (`context`). The mark's text is the thing's key.
-const CONTEXT: u32 = 4096u32
+priv const CONTEXT: u32 = 4096u32
 /// Mark bit: the part of a control the focus ring is drawn around (`ring_target`).
-const RINGS: u32 = 8192u32
+priv const RINGS: u32 = 8192u32
 
 /// Sets a mark on the target node.
 ///
 /// The target is the container that is open, the one just closed, or the leaf just declared (the
 /// same node `View.describe` picks). `bits` say what the node is. `stamp` is a number that
 /// changes when the node's content does, such as an editor's text and caret.
-fn mark<Msg>(mut v: ui.View<Msg>, bits: u32, stamp: u32) { let _ = put_mark(mut v, bits, stamp) }
+priv fn mark<Msg>(mut v: ui.View<Msg>, bits: u32, stamp: u32) { let _ = put_mark(mut v, bits, stamp) }
 
 /// Marks the node as selectable text: the pointer is the I-beam over it.
-fn text_cursor<Msg>(mut v: ui.View<Msg>) { mark(mut v, READS, 0u32) }
+priv fn text_cursor<Msg>(mut v: ui.View<Msg>) { mark(mut v, READS, 0u32) }
 
 /// Marks the node as the part of its control that the focus ring goes around, such as a slider's thumb.
 fn ring_target<Msg>(mut v: ui.View<Msg>) { mark(mut v, RINGS, 0u32) }

@@ -6,9 +6,9 @@ namespace prim
 // asks `step_key` what a key means, the same way.
 
 /// The value that means "no maximum".
-const ENDLESS: f64 = 1.0e300
+priv const ENDLESS: f64 = 1.0e300
 /// The value that means "no minimum".
-const ENDLESS_LOW: f64 = -1.0e300
+priv const ENDLESS_LOW: f64 = -1.0e300
 
 /// A range from `least` to `most` in steps of `step`, like `min`, `max` and `step` of an HTML input.
 ///

@@ -13,10 +13,10 @@ struct Announcement {
 }
 
 /// How long something is busy before a screen reader is told (1 s).
-const BUSY_ANNOUNCED_AFTER: i64 = 1000000000
+priv const BUSY_ANNOUNCED_AFTER: i64 = 1000000000
 
 /// Mark bit of `busy`.
-const PENDS: u32 = 268435456u32
+priv const PENDS: u32 = 268435456u32
 
 /// Queues `text` for the screen reader, to be spoken after this frame.
 fn Root.announce(mut r: Root, text: str, assertive: bool = false) {
@@ -24,7 +24,7 @@ fn Root.announce(mut r: Root, text: str, assertive: bool = false) {
 }
 
 /// How long typing has to pause before `announce_later` speaks (500 ms).
-const ANNOUNCE_LATER_AFTER: i64 = 500000000
+priv const ANNOUNCE_LATER_AFTER: i64 = 500000000
 
 /// Queues `text` to be spoken once this has not been called again for `ANNOUNCE_LATER_AFTER`.
 ///

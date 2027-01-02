@@ -24,7 +24,7 @@ pub struct DateWords {
 }
 
 /// The weekday of `d`, where Monday is 0.
-fn week_day(d: std.time.Date) -> u64 {
+priv fn week_day(d: std.time.Date) -> u64 {
     match std.time.weekday(d) { .Mon => 0, .Tue => 1, .Wed => 2, .Thu => 3, .Fri => 4, .Sat => 5, .Sun => 6 }
 }
 
@@ -160,7 +160,7 @@ priv fn figures(s: str) -> u64 {
 
 /// The year that the digits `s` spell. Four digits are taken as they are. Two digits mean the
 /// nearest year that is at most twenty years after the year of `today`.
-fn year_of(s: str, today: std.time.Date) -> Option<i64> {
+priv fn year_of(s: str, today: std.time.Date) -> Option<i64> {
     let y = figures(s).to_i64()
     if s.len() == 4 { return .Some(y) }
     if s.len() != 2 { return .None }
@@ -170,7 +170,7 @@ fn year_of(s: str, today: std.time.Date) -> Option<i64> {
 }
 
 /// The date with that year, month and day, if such a date exists.
-fn day_of(year: i64, month: u64, day: u64) -> Option<std.time.Date> {
+priv fn day_of(year: i64, month: u64, day: u64) -> Option<std.time.Date> {
     if year < 1 || year > 9999 || month < 1 || month > 12 || day < 1 || day > 31 { return .None }
     let last = std.time.days_in_month(year.to_i32(), std.time.Month(month.to_u8()))
     if day > last.to_u64() { return .None }

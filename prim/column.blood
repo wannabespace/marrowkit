@@ -16,7 +16,7 @@ struct Column {
 }
 
 /// How many points of the column are built on the first frame, before the viewport is known.
-const COLUMN_FIRST: f32 = 2000.0
+priv const COLUMN_FIRST: f32 = 2000.0
 
 /// How to draw row `j`, and its height.
 ///

@@ -7,7 +7,7 @@ namespace marrow
 
 /// How a file that is already there compares with the one marrow would write.
 @derive(Copy, Eq, Show)
-enum Standing {
+priv enum Standing {
     /// There is none.
     Absent
     /// It is that one.
@@ -27,13 +27,13 @@ priv const WORKFLOW: str = ".github/workflows/marrowkit.yml"
 
 /// The text as `marrow ci` writes it: with a last line that holds a checksum of the rest, by
 /// which marrow later knows whether a person changed the file.
-fn summed(text: str) -> str { "${text.trim_end()}$MARK${sum_of(text)}\n" }
+priv fn summed(text: str) -> str { "${text.trim_end()}$MARK${sum_of(text)}\n" }
 
 priv fn sum_of(text: str) -> str { "${std.hash.xxh64(std.bytes.of_str(text.trim_end()), 0)}" }
 
 /// Compares `there`, the text of the file on disk ("" when there is none), with `text`, what
 /// marrow would write now.
-fn standing(there: str, text: str) -> Standing {
+priv fn standing(there: str, text: str) -> Standing {
     if there.is_empty() { return .Absent }
     if there == summed(text) { return .Same }
     let at = there.rfind(MARK) ?? return .Changed

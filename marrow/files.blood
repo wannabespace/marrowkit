@@ -4,7 +4,7 @@ namespace marrow
 // number of folders. A name that begins with a dot is matched only by a pattern that writes the dot.
 
 /// Whether from is a pattern rather than one file or folder.
-fn is_pattern(from: str) -> bool { from.contains("*") || from.contains("?") }
+priv fn is_pattern(from: str) -> bool { from.contains("*") || from.contains("?") }
 
 priv fn name_matches(p: str, i0: u64, s: str, j0: u64) -> bool {
     let i = i0
@@ -35,10 +35,10 @@ priv fn parts_match(p: Vec<str>, i: u64, s: Vec<str>, j: u64) -> bool {
 }
 
 /// Whether path, its parts parted by slashes, is one that pattern names.
-fn matches(pattern: str, path: str) -> bool { parts_match(pattern.split("/"), 0, path.split("/"), 0) }
+priv fn matches(pattern: str, path: str) -> bool { parts_match(pattern.split("/"), 0, path.split("/"), 0) }
 
 /// The folder a pattern starts from, all before its first part with a mark in it, ending in "/", and the rest.
-fn split_pattern(pattern: str) -> (str, str) {
+priv fn split_pattern(pattern: str) -> (str, str) {
     let base = ""
     let rest: Vec<str> = []
     for part in pattern.split("/") {

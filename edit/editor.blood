@@ -71,7 +71,7 @@ priv fn Editor.apply(mut e: Editor, edit: ui.doc.Edit) -> bool {
 
 /// Copies the document's text back into `text` after an edit applied to `doc` directly, and puts
 /// the caret after what the edit inserted.
-fn Editor.sync_after(mut e: Editor, delta: ui.doc.EditDelta) {
+priv fn Editor.sync_after(mut e: Editor, delta: ui.doc.EditDelta) {
     e.text = e.doc.to_str()
     let caret = delta.at + delta.inserted_len
     e.sel = ui.doc.Selection { anchor: caret, caret }

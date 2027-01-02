@@ -45,22 +45,22 @@ pub struct Settings {
 }
 
 /// How long the app's loop must run before a new build counts as started well.
-const WELL_AFTER: i64 = 5000000000
+priv const WELL_AFTER: i64 = 5000000000
 
 /// The waits after a check that nobody asked for got no answer (no network, the host is down): 5,
 /// 15, then 30 minutes. After that, and after any check that got an answer, the wait is
 /// `Settings.every` again.
-const RETRY: [i64; 3] = [300000000000, 900000000000, 1800000000000]
+priv const RETRY: [i64; 3] = [300000000000, 900000000000, 1800000000000]
 
 /// How often the role `quiet` looks at the system, so how soon the loop hears of it, in milliseconds.
-const REST_MS: i64 = 10000
+priv const REST_MS: i64 = 10000
 
 /// When the wall clock runs this far ahead of the loop's clock between two ticks, the computer slept.
-const SLEPT: i64 = 10000000000
+priv const SLEPT: i64 = 10000000000
 
 /// The longest `wait_ms` lets the loop sleep, in milliseconds. A loop's timer may stand still while
 /// the computer sleeps, so the loop looks at the wall clock at least this often.
-const WAKE_MS: i64 = 60000
+priv const WAKE_MS: i64 = 60000
 
 /// When the next check that nobody asked for is due.
 ///
@@ -127,7 +127,7 @@ pub struct Updates {
 }
 
 /// The exit code of an app that was started as a role and did not run it.
-const FORGOTTEN: u8 = 70
+priv const FORGOTTEN: u8 = 70
 
 /// Starts reading what the last run left. `now` is the loop's clock, in nanoseconds.
 ///

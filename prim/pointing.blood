@@ -28,7 +28,7 @@ fn Pointing.moved<Msg>(mut p: Pointing, scene: ui.Scene<Msg>) -> bool {
 /// How long `ui` may hold a press with no button down before the release counts as lost (250 ms).
 ///
 /// It is longer than any release waits in the event queue.
-const LOST_AFTER: i64 = 250_000_000
+priv const LOST_AFTER: i64 = 250_000_000
 
 /// Detects a press whose release never arrived.
 ///

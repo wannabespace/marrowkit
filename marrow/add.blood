@@ -118,7 +118,7 @@ priv fn asked_for(kit: Kit, args: Vec<str>) -> Vec<Offer> fails { Stop } {
 }
 
 /// The one of `names` that takes the fewest letters changed, put in or left out to become `word`; "" when none is near.
-fn nearest(word: str, names: Vec<str>) -> str {
+priv fn nearest(word: str, names: Vec<str>) -> str {
     let best = ""
     let least = word.len() / 3 + 1
     for name in names {

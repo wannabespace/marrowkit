@@ -5,15 +5,15 @@ namespace marrow
 // stands here, and nothing is taken from it that is not looked at first.
 
 /// The form of plan.json.
-const PLAN: u64 = 2
+priv const PLAN: u64 = 2
 
 /// The targets a build is packed for.
-const PLAN_TARGETS: [str; 4] = ["mac-arm64", "linux-x64", "linux-arm64", "windows-x64"]
+priv const PLAN_TARGETS: [str; 4] = ["mac-arm64", "linux-x64", "linux-arm64", "windows-x64"]
 
 /// A packed build. Every member is always there but windows, which is there for Windows alone; app, dmg and commit may be null.
 @derive(std.Json)
 @std.Json(deny_unknown_fields, rename_all: "camelCase")
-struct Plan {
+priv struct Plan {
     plan: u64
     target: str
     id: str
@@ -44,29 +44,29 @@ struct Plan {
 /// The disk image's window, as Dmg says it; its picture is background.png beside the plan.
 @derive(Copy, std.Json)
 @std.Json(deny_unknown_fields, rename_all: "camelCase")
-struct PlanDmg { background: bool, width: u64, height: u64, icon_size: u64, app_x: u64, app_y: u64, apps_x: u64, apps_y: u64 }
+priv struct PlanDmg { background: bool, width: u64, height: u64, icon_size: u64, app_x: u64, app_y: u64, apps_x: u64, apps_y: u64 }
 
 /// What an installer is made with that the folder does not tell; program and helpers are names with no .exe.
 @derive(std.Json)
 @std.Json(deny_unknown_fields)
-struct PlanWindows { program: str, helpers: Vec<str>, maker: str, copyright: str, icon: bool, schemes: Vec<str>, documents: Vec<PlanDocument> }
+priv struct PlanWindows { program: str, helpers: Vec<str>, maker: str, copyright: str, icon: bool, schemes: Vec<str>, documents: Vec<PlanDocument> }
 
 @derive(std.Json)
 @std.Json(deny_unknown_fields)
-struct PlanDocument { name: str, extensions: Vec<str> }
+priv struct PlanDocument { name: str, extensions: Vec<str> }
 
 /// One thing to sign; its entitlements are an object of booleans, strings and lists of strings.
 @derive(std.Json)
 @std.Json(deny_unknown_fields)
-struct PlanSign { path: str, identifier: str, entitlements: Map<str, Value> }
+priv struct PlanSign { path: str, identifier: str, entitlements: Map<str, Value> }
 
 /// The machine it was built on.
 @derive(std.Json)
 @std.Json(deny_unknown_fields)
-struct PlanMade { system: str, arch: str, blood: str }
+priv struct PlanMade { system: str, arch: str, blood: str }
 
 /// A plan as its file holds it.
-fn plan_text(p: Plan) -> str {
+priv fn plan_text(p: Plan) -> str {
     let text = std.json.encode(p)
     // A signer older than Windows reads the others' plans as ever.
     if p.windows is .None { text = text.replace(",\"windows\":null}", "}") }
@@ -75,7 +75,7 @@ fn plan_text(p: Plan) -> str {
 }
 
 /// The plan text holds, or why nothing is signed by it.
-fn read_plan(text: str) -> Result<Plan, str> {
+priv fn read_plan(text: str) -> Result<Plan, str> {
     let p = try { std.json.decode<Plan>(text)? } catch { b => return .Err("it cannot be read: ${b.format()}") }
     // A member that may be null is still to be there.
     let all = try { std.json.Value.parse(text)? } catch { std.json.Bad { .. } => return .Err("it cannot be read") }

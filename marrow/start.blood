@@ -43,12 +43,12 @@ static void tell(const char *text) {
     }
 }
 
-struct instance { uint32_t type; const void *next; uint32_t flags; const void *app; uint32_t layers; const void *layer; uint32_t extensions; const void *extension; };
-struct app { uint32_t type; const void *next; const char *name; uint32_t version; const char *engine; uint32_t engine_version; uint32_t api; };
-struct halves { uint32_t type; void *next; uint32_t float16, int8; };
-struct features { uint32_t type; void *next; uint32_t all[64]; };
+priv struct instance { uint32_t type; const void *next; uint32_t flags; const void *app; uint32_t layers; const void *layer; uint32_t extensions; const void *extension; };
+priv struct app { uint32_t type; const void *next; const char *name; uint32_t version; const char *engine; uint32_t engine_version; uint32_t api; };
+priv struct halves { uint32_t type; void *next; uint32_t float16, int8; };
+priv struct features { uint32_t type; void *next; uint32_t all[64]; };
 
-enum draws { NOTHING, TOO_OLD, WELL };
+priv enum draws { NOTHING, TOO_OLD, WELL };
 // What Vulkan has here to draw with: a graphics card, or the processor by Mesa's driver, which has to know 16-bit floats:
 // one before Mesa 23 does not, and a window would open and stay empty.
 static enum draws draws(void) {
@@ -75,7 +75,7 @@ static enum draws draws(void) {
     return TOO_OLD;
 }
 
-struct listener { void (*global)(void *, void *, uint32_t, const char *, uint32_t); void (*gone)(void *, void *, uint32_t); };
+priv struct listener { void (*global)(void *, void *, uint32_t, const char *, uint32_t); void (*gone)(void *, void *, uint32_t); };
 static void global(void *found, void *registry, uint32_t name, const char *what, uint32_t version) {
     (void)registry; (void)name; (void)version;
     if (strcmp(what, "zxdg_decoration_manager_v1") == 0) *(int *)found = 1;

@@ -13,7 +13,7 @@ priv const KIT_HOST: str = "https://dl.marrowkit.com/kit/"
 priv struct Kit { files: Vec<Packed>, index: Vec<Vec<str>> }
 
 /// A file of the archive.
-struct Packed { path: str, bytes: Vec<u8> }
+priv struct Packed { path: str, bytes: Vec<u8> }
 
 /// The bytes of the file at `path`. The index names no file that is not there (`read_kit`).
 priv fn kit_bytes(kit: Kit, path: str) -> Vec<u8> {
@@ -46,7 +46,7 @@ priv fn with_needs(kit: Kit, files: Vec<str>) -> Vec<str> {
 
 /// The files of an archive that holds plain files alone. `.Err` for anything else in it: a link, a folder, a path that is not
 /// one of a kit's, a length past its end.
-fn read_tar(all: [u8]) -> Result<Vec<Packed>, str> {
+priv fn read_tar(all: [u8]) -> Result<Vec<Packed>, str> {
     let out: Vec<Packed> = []
     let r = tar.Reader.new()
     r.push(all)

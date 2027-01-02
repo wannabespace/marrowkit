@@ -197,9 +197,9 @@ fn Selection.all(mut s: Selection, p: Press) {
 }
 
 /// A leaf index past the last leaf of any group.
-const LEAF_LAST: u64 = 18446744073709551615
+priv const LEAF_LAST: u64 = 18446744073709551615
 /// A line index past the last line of any leaf.
-const LINE_LAST: u64 = 18446744073709551615
+priv const LINE_LAST: u64 = 18446744073709551615
 
 /// Clears the selection.
 fn Selection.clear(mut s: Selection) {
@@ -436,7 +436,7 @@ fn Selection.span(s: Selection, group: ui.Id) -> Span {
 }
 
 /// A byte offset past the end of any text.
-const BYTE_LAST: u64 = 18446744073709551615
+priv const BYTE_LAST: u64 = 18446744073709551615
 
 /// The remembered byte offsets of the end at `at` in `group`.
 priv fn Selection.kept(s: Selection, group: ui.Id, at: Spot) -> Option<Held> {

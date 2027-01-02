@@ -4,11 +4,11 @@ namespace marrow
 // carries the list (launcher.blood), and has the rest said apart from the app (outside.blood).
 
 /// A command: its name, what may follow it, what it does.
-struct Command { name: str, args: str = "", does: str }
+priv struct Command { name: str, args: str = "", does: str }
 
 /// Every command a person is told of, in the order help lists them. The installed marrow says the same list: whichever of the two is called,
 /// what only the other can do is handed over.
-fn commands() -> Vec<Command> {
+priv fn commands() -> Vec<Command> {
     [
         Command { name: "new", args: "<folder>", does: "a new app; \"marrow new .\" gives marrow to the app in this folder" },
         Command { name: "add", args: "<component>…", does: "copy components into the app; with no name, the list" },
@@ -24,7 +24,7 @@ fn commands() -> Vec<Command> {
 }
 
 /// Those about the installed marrow, which help lists apart.
-fn of_itself() -> Vec<Command> {
+priv fn of_itself() -> Vec<Command> {
     [
         Command { name: "update", does: "the newest marrow in place of this one" },
         Command { name: "uninstall", does: "take marrow off this machine" },
@@ -32,7 +32,7 @@ fn of_itself() -> Vec<Command> {
 }
 
 /// The steps of build, for marrow's own files and a CI somebody writes by hand. They work, and no list has them.
-fn steps() -> Vec<Command> {
+priv fn steps() -> Vec<Command> {
     [
         Command { name: "pack", does: "the app unsigned, in dist/packed/<target>, for another to sign" },
         Command { name: "seal", does: "sign what is in dist" },
@@ -43,7 +43,7 @@ fn steps() -> Vec<Command> {
 }
 
 /// Every command there is.
-fn every_command() -> Vec<Command> {
+priv fn every_command() -> Vec<Command> {
     let all = commands()
     all.append_move(of_itself())
     all.append_move(steps())
@@ -51,14 +51,14 @@ fn every_command() -> Vec<Command> {
 }
 
 /// A flag: its name, what follows it, what it does, and the commands it is of.
-struct Flag { name: str, value: str = "", does: str, of: Vec<str> }
+priv struct Flag { name: str, value: str = "", does: str, of: Vec<str> }
 
-const THAT_MAKE: Vec<str> = ["build", "release", "rollback", "pack", "seal", "notarize", "package", "config"]
-const THAT_SIGN: Vec<str> = ["build", "release", "rollback", "seal", "notarize", "package"]
-const THAT_ANSWER: Vec<str> = ["release", "rollback", "status", "ci", "doctor"]
+priv const THAT_MAKE: Vec<str> = ["build", "release", "rollback", "pack", "seal", "notarize", "package", "config"]
+priv const THAT_SIGN: Vec<str> = ["build", "release", "rollback", "seal", "notarize", "package"]
+priv const THAT_ANSWER: Vec<str> = ["release", "rollback", "status", "ci", "doctor"]
 
 /// Those a person is told of: `--no-timestamp` is left out, which this repository signs with in its proofs, and the notary refuses.
-fn flags() -> Vec<Flag> {
+priv fn flags() -> Vec<Flag> {
     [
         Flag { name: "--template", value: "<name>", of: ["new"], does: "how its window is laid out: https://marrowkit.com/templates" },
         Flag { name: "--bare", of: ["new"], does: "one window, with no components and no template" },
@@ -110,7 +110,7 @@ priv fn row(left: str, does: str) -> str {
 }
 
 /// The short list: every command and what it does.
-fn usage() -> str {
+priv fn usage() -> str {
     let out = "marrow: from a program written in Blood to an application people install\n\n"
     for c in commands() { out.push(row("marrow ${called(c)}", c.does)) }
     out.push("\nOf marrow itself:\n")
@@ -121,7 +121,7 @@ fn usage() -> str {
 priv fn called(c: Command) -> str { if c.args.is_empty() { c.name.clone() } else { "${c.name} ${c.args}" } }
 
 /// What one command does, and its flags. "" for a word that is none.
-fn help_of(name: str) -> str {
+priv fn help_of(name: str) -> str {
     let all = every_command()
     let at = all.find_index(|c| c.name == name) ?? return ""
     let out = "marrow ${called(all[at])}: ${all[at].does}\n"
@@ -133,7 +133,7 @@ fn help_of(name: str) -> str {
 }
 
 /// What is said when help is asked for, .None when it is not. With `help`, a word after it is the command meant.
-fn helped(args: Vec<str>) -> Option<str> {
+priv fn helped(args: Vec<str>) -> Option<str> {
     let verb = if args.is_empty() { "help" } else { args[0].clone() }
     let asks = verb is "help" | "--help" | "-h"
     if !asks && !args.contains("--help") && !args.contains("-h") { return .None }

@@ -137,7 +137,7 @@ const groupOf = (name: string) => { const g = Object.keys(FOR).find((g) => FOR[g
 const PLAIN: Record<string, { file: string; start: string; words: string }> = {
   run: { file: "templates/empty.blood", start: "pub fn main()", words: "An app's `main` is one call of it: the window's name, its size, the state it starts with, and your two functions. [The smallest app](/components#the-smallest-app) has them, whole." },
   devtools: { file: "examples/panes/dev.blood", start: "provide {", words: "In a file `dev.blood` of its own, and not in `main.blood`. Here the app is called `panes`. [Devtools](/packages/devtools) has the file whole, how to open the window and what is in it." },
-  rule: { file: "examples/tasks/gallery.blood", start: "rule(mut v,", words: "In your `draw` function, between two things. `240.0` is how wide it is, and `0.0` fills the width." },
+  rule: { file: "examples/tasks/gallery_tests.blood", start: "rule(mut v,", words: "In your `draw` function, between two things. `240.0` is how wide it is, and `0.0` fills the width." },
 }
 const lineOf = (file: string, start: string) => { const l = read(file).split("\n").find((l) => l.trim().startsWith(start)); if (!l) throw new Error(`gen/components.ts: no line of ${file} starts with ${start}`); return l.trim() }
 /** What every component stands on is no one's, whoever's example calls it first. */

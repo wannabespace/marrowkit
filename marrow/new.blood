@@ -114,7 +114,7 @@ priv fn program_name(folder: str) -> str {
 priv fn breaks_string(name: str) -> bool { name.contains("\"") || name.contains("\\") || name.contains("$$") }
 
 /// AGENTS.md of the app `title`: what to take of MarrowKit (map.blood), then how the app is built. `bare` is an app with no component yet.
-fn agents_text(title: str, bare: bool) -> str {
+priv fn agents_text(title: str, bare: bool) -> str {
     let made = if bare { "on Blood's own `ui`. `blood guide` is the language, `blood guide ui` its windows; `./marrow add` lists the components of MarrowKit." } else { "on MarrowKit. `blood guide` is the language; the components are in `kit/`, `./marrow add` lists the others, and https://marrowkit.com/components shows each." }
     AGENTS.replace("{title}", title).replace("{made}", made).replace("{map}", MAP)
 }

@@ -5,7 +5,7 @@ namespace marrow
 // Apple's is known by. The forms are those of Darwin's own open sources (Security, cs_blobs.h).
 
 /// Who signs: the certificate and its key in one file, the file of its password, and what the certificate says.
-struct Maker { file: str, password: str, name: str, sha1: str, apple: bool }
+priv struct Maker { file: str, password: str, name: str, sha1: str, apple: bool }
 
 priv fn length(mut out: std.bytes.Bytes, n: u64) {
     if n < 128 {
@@ -64,7 +64,7 @@ priv fn grown(b: Vec<u8>, i: u64, levels: u64, more: Vec<u8>) -> Option<Vec<u8>>
 }
 
 /// The signature itself, out of a signed message of one signer with nothing after it.
-fn signature_in(message: Vec<u8>) -> Option<Vec<u8>> {
+priv fn signature_in(message: Vec<u8>) -> Option<Vec<u8>> {
     let at = 0u64
     for _ in 0..5u64 { at = last_in(message, at)? }
     let (from, end) = der_at(message, at)?
@@ -73,7 +73,7 @@ fn signature_in(message: Vec<u8>) -> Option<Vec<u8>> {
 }
 
 /// A signed message with the word of a clock added to it: the token a timestamp authority gave for its signature.
-fn stamped(message: Vec<u8>, token: Vec<u8>) -> Option<Vec<u8>> {
+priv fn stamped(message: Vec<u8>, token: Vec<u8>) -> Option<Vec<u8>> {
     // 1.2.840.113549.1.9.16.2.14, signatureTimeStampToken.
     let kind: Vec<u8> = [6, 11, 42, 134, 72, 134, 247, 13, 1, 9, 16, 2, 14]
     for x in der(49, token) { kind.push(x) }
@@ -82,7 +82,7 @@ fn stamped(message: Vec<u8>, token: Vec<u8>) -> Option<Vec<u8>> {
 
 /// What is signed of a file apart from it: the name it is signed under and its SHA-256, len bytes in all. codesign calls
 /// it a code directory, here of one page that is the whole file.
-fn directory(id: str, sha256: Vec<u8>, len: u64) -> Vec<u8> {
+priv fn directory(id: str, sha256: Vec<u8>, len: u64) -> Vec<u8> {
     let name = 48u64
     let hashes = name + id.len() + 1
     let out = std.bytes.Bytes.new()
@@ -97,7 +97,7 @@ fn directory(id: str, sha256: Vec<u8>, len: u64) -> Vec<u8> {
 }
 
 /// The signature that stands beside a file: what was signed, and the signed message.
-fn apart(directory: Vec<u8>, message: Vec<u8>) -> Vec<u8> {
+priv fn apart(directory: Vec<u8>, message: Vec<u8>) -> Vec<u8> {
     let out = std.bytes.Bytes.new()
     let first = 28u64
     for n in [4208856256u64, first + directory.len() + 8 + message.len(), 2, 0, first, 65536, first + directory.len()] {
@@ -111,7 +111,7 @@ fn apart(directory: Vec<u8>, message: Vec<u8>) -> Vec<u8> {
 }
 
 /// The two parts again, out of what apart made or codesign --detached, which has more beside them.
-fn apart_of(b: Vec<u8>) -> Option<(Vec<u8>, Vec<u8>)> {
+priv fn apart_of(b: Vec<u8>) -> Option<(Vec<u8>, Vec<u8>)> {
     if b.len() < 28 || four(b, 0) != 4208856256 || four(b, 4) != b.len() || four(b, 8) > 16 { return .None }
     let what: Vec<u8> = []
     let message: Vec<u8> = []
@@ -130,7 +130,7 @@ fn apart_of(b: Vec<u8>) -> Option<(Vec<u8>, Vec<u8>)> {
 
 /// Whether what is signed is this file: signed under id, len bytes in one page, whose SHA-256 is this. codesign says more
 /// of it, its team and its rule, after which this does not ask.
-fn directs(what: Vec<u8>, id: str, sha256: Vec<u8>, len: u64) -> bool {
+priv fn directs(what: Vec<u8>, id: str, sha256: Vec<u8>, len: u64) -> bool {
     if what.len() < 48 || sha256.len() != 32 || four(what, 0) != 4208856066 || four(what, 8) < 131328 { return false }
     let (hash, name) = (four(what, 16), four(what, 20))
     if four(what, 28) != 1 || four(what, 32) != len || what[36] != 32 || what[37] != 2 || what[39] != 0 || four(what, 44) != 0 {
@@ -144,7 +144,7 @@ fn directs(what: Vec<u8>, id: str, sha256: Vec<u8>, len: u64) -> bool {
 }
 
 /// The signed message in the signature of a disk image, whose last 512 bytes say where that is.
-fn message_in(image: Vec<u8>) -> Option<Vec<u8>> {
+priv fn message_in(image: Vec<u8>) -> Option<Vec<u8>> {
     if image.len() < 512 { return .None }
     // The place is given in eight bytes, of which the first four are nothing for an image of this size.
     let at = four(image, image.len() - 212)
@@ -159,7 +159,7 @@ fn message_in(image: Vec<u8>) -> Option<Vec<u8>> {
 
 /// The rule of a program called id signed with a certificate that is nobody's but its maker's: that very one, by its
 /// SHA-1. What macOS itself writes for such a certificate; of Apple's certificates rcodesign writes the rule.
-fn leaf_rule(id: str, sha1: Vec<u8>) -> Vec<u8> {
+priv fn leaf_rule(id: str, sha1: Vec<u8>) -> Vec<u8> {
     let rule = std.bytes.Bytes.new()
     // and: the identifier; the first certificate's hash.
     for n in [1u64, 6, 2] { rule.push_u32_be(n.to_u32()) }
@@ -175,7 +175,7 @@ fn leaf_rule(id: str, sha1: Vec<u8>) -> Vec<u8> {
 }
 
 /// Bytes written as pairs of hexadecimal digits, with colons or without.
-fn unhex(s: str) -> Vec<u8> { try { std.enc.hex_decode_vec(s.replace(":", ""))? } catch { std.Malformed { .. } => [] } }
+priv fn unhex(s: str) -> Vec<u8> { try { std.enc.hex_decode_vec(s.replace(":", ""))? } catch { std.Malformed { .. } => [] } }
 
 /// A file that holds a secret, "" when it can be used, else why not.
 priv fn guarded(path: str) -> str needs { std.sys.Fs, std.sys.Process } {

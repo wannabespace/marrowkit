@@ -37,7 +37,7 @@ struct Feed {
 
 /// The app that is asking: what it is, where it runs, and what it remembers about feeds and builds.
 @derive(Eq)
-struct Me {
+priv struct Me {
     id: str
     version: str
     build: str
@@ -59,7 +59,7 @@ struct Me {
 
 /// What to do about a feed.
 @derive(Eq, Show)
-enum Verdict {
+priv enum Verdict {
     /// Install the build. `file` is its zip or AppImage. `down` is true when the build is older and
     /// the running one was withdrawn.
     Take { file: File, down: bool },
@@ -72,9 +72,9 @@ enum Verdict {
 }
 
 /// The largest sizes allowed for a feed, for its notes, and for a release's file.
-const FEED_MOST: u64 = 262144
+priv const FEED_MOST: u64 = 262144
 const NOTES_MOST: u64 = 8192
-const ZIP_MOST: u64 = 2147483648
+priv const ZIP_MOST: u64 = 2147483648
 
 /// Whether `s` is not empty and every byte of it is a letter, a digit or one of the bytes in
 /// `more`.
@@ -91,7 +91,7 @@ priv fn digits(s: str) -> bool {
 }
 
 /// Whether `s` is a SHA-256 in the form `shasum` prints.
-fn is_sum(s: str) -> bool {
+priv fn is_sum(s: str) -> bool {
     if s.len() != 64 { return false }
     for i in 0..s.len() { if !(std.text.is_ascii_digit(s.byte(i)) || (s.byte(i) >= 97 && s.byte(i) <= 102)) { return false } }
     true
@@ -191,11 +191,11 @@ fn read_feed(text: str) -> Result<Feed, str> {
 /// Whether the install with this `number` is within a build's `rollout` percentage. Each build
 /// draws its own set of installs, so the first to get one release are not the first to get the
 /// next.
-fn in_share(number: u64, build: u64, rollout: u64) -> bool { (number + build * 37) % 100 < rollout }
+priv fn in_share(number: u64, build: u64, rollout: u64) -> bool { (number + build * 37) % 100 < rollout }
 
 /// What `me` should do about feed `f`. `asked` means the person started the check, which then does
 /// not wait for the rollout.
-fn judge(f: Feed, me: Me, asked: bool) -> Verdict {
+priv fn judge(f: Feed, me: Me, asked: bool) -> Verdict {
     if f.id != me.id { return .Bad("The feed is for another app.") }
     if f.channel != me.channel || f.os != me.os || f.arch != me.arch {
         return .Bad("The feed is for another channel or another kind of computer.")

@@ -66,7 +66,7 @@ fn Moment.of(m: Moment, on: MomentOn, u: Unit) -> Option<u64> {
 }
 
 /// The parts of the value `v`.
-fn moment_of(on: MomentOn, v: Val) -> Moment {
+priv fn moment_of(on: MomentOn, v: Val) -> Moment {
     let out: Vec<Option<u64>> = []
     for u in on.units {
         let x: Option<u64> = match v {
@@ -282,7 +282,7 @@ priv fn Root.moment_words(r: Root, v: Val) -> str {
 fn two(n: u64) -> str { if n < 10 { "0$n" } else { "$n" } }
 
 /// Reads a time as a person writes one: "9:30", "14:05:20", "2.30 pm", "7 am".
-fn read_clock(text: str) -> Option<Clock> {
+priv fn read_clock(text: str) -> Option<Clock> {
     let nums: Vec<u64> = []
     let (inside, half): (bool, Option<u64>) = (false, .None)
     for ch in text.chars() {

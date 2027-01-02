@@ -23,7 +23,7 @@ struct Trigger {
 }
 
 /// The first byte of the mark `trigger_says` leaves: the letter t.
-const HELD_TRIGGER: u8 = 116u8
+priv const HELD_TRIGGER: u8 = 116u8
 
 /// How a list at the caret opens and what it does to the text: only at the start of a line, taking the
 /// word away, narrowed by the app.
@@ -39,7 +39,7 @@ fn trigger_says<Msg>(mut v: ui.View<Msg>, name: str, of: str, char: str, o: Trig
 priv fn flag(on: bool) -> str { if on { "1" } else { "0" } }
 
 /// Reads the words `trigger_says` wrote.
-fn seen_trigger(words: [u8]) -> Option<TriggerSaid> {
+priv fn seen_trigger(words: [u8]) -> Option<TriggerSaid> {
     if words.len() < 6 { return .None }
     let rest = words[4..]
     let a = rest.find_index(|b| b == 0u8)?
@@ -51,7 +51,7 @@ fn seen_trigger(words: [u8]) -> Option<TriggerSaid> {
 /// Where `char` begins the word the caret is in, or `.None`: it has to stand at the start of the text
 /// or after a space or an opening bracket (with `start` only at the start of the text), with no space
 /// between it and the caret.
-fn trigger_match(text: str, caret: u64, char: str, start: bool) -> Option<u64> {
+priv fn trigger_match(text: str, caret: u64, char: str, start: bool) -> Option<u64> {
     let bytes: [u8] = text
     let sign: [u8] = char
     if caret > bytes.len() || sign.is_empty() { return .None }

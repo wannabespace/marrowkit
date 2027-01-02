@@ -6,10 +6,10 @@ namespace router
 // Home is never dropped when the history is full, and `reset` returns to it.
 
 /// How many routes a history keeps unless `History.bounded` says otherwise.
-const HISTORY_CAP: u64 = 128
+priv const HISTORY_CAP: u64 = 128
 
 /// How many redirects in a row a guard may answer with before the navigation is refused.
-const REDIRECTS_MAX: u64 = 8
+priv const REDIRECTS_MAX: u64 = 8
 
 /// A guard's answer to a navigation.
 @derive(Eq, Show, Copy)
@@ -188,7 +188,7 @@ pub fn History.open<R: Route + std.Eq>(mut h: History<R>, href: str) -> bool {
 
 /// How long a navigation that waits keeps the old screen before the new one shows without its
 /// data (1 s, as TanStack Router's `pendingMs`).
-const WAIT_DELAY: i64 = 1000000000
+priv const WAIT_DELAY: i64 = 1000000000
 
 /// Goes to `to`, a route that needs data. `coming` says its data is not here yet; `now` is the
 /// app's clock in ns.

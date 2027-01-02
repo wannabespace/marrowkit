@@ -167,9 +167,9 @@ const VALUE_OFF: u32 = 512u32
 /// Several of its items can be on at once.
 const VALUE_MANY: u32 = 1024u32
 /// One of its items stays on: a press on the last one does nothing.
-const VALUE_FIRM: u32 = 2048u32
+priv const VALUE_FIRM: u32 = 2048u32
 /// It shows its value and takes no change.
-const VALUE_FIXED: u32 = 4096u32
+priv const VALUE_FIXED: u32 = 4096u32
 /// A mark that says a place is kept though nothing of it is drawn (`keeps`).
 priv const VALUE_KEEPS: u32 = 8192u32
 /// What is typed is the value itself (an autocomplete).
@@ -177,8 +177,8 @@ const VALUE_FREE: u32 = 16384u32
 /// The app searches: every row that it draws is shown.
 const VALUE_ALL: u32 = 32768u32
 /// An item that holds others (a branch of a tree), and whether they show.
-const VALUE_HOLDS: u32 = 65536u32
-const VALUE_OPEN: u32 = 131072u32
+priv const VALUE_HOLDS: u32 = 65536u32
+priv const VALUE_OPEN: u32 = 131072u32
 
 /// A component as its parts find it.
 @derive(Eq, Show)
@@ -232,7 +232,7 @@ fn Whole.change<Msg: Rooted>(w: Whole, to: Val, why: Why) -> Msg {
 /// Lets the arrow keys choose among the items of `w` (radios, segments, tabs) from the item `key`,
 /// just declared: each goes to the next item that can be used, round at both ends, and gives `w` that
 /// one. The keyboard follows once it is chosen (`current`). In a right-to-left layout Left goes on.
-fn walks<Msg: Rooted>(mut v: ui.View<Msg>, w: Whole, key: str, arrows: Arrows) {
+priv fn walks<Msg: Rooted>(mut v: ui.View<Msg>, w: Whole, key: str, arrows: Arrows) {
     let rtl = v.rtl()
     for k in GROUP_KEYS {
         if (k is ui.KeyIn.Up | ui.KeyIn.Down) && arrows == Arrows.Across { continue }
@@ -406,7 +406,7 @@ priv fn piece_at<Msg>(v: ui.View<Msg>, node: u32, kind: u32) -> Option<u64> {
 }
 
 /// How many components of the kind `part` are open round what is declared now.
-fn pieces_round<Msg>(v: ui.View<Msg>, part: Piece) -> u64 {
+priv fn pieces_round<Msg>(v: ui.View<Msg>, part: Piece) -> u64 {
     let kind = (PIECES.find_index(|p| p == part) ?? 0).to_u32()
     let n = 0u64
     for node in v.open { if piece_at(v, node, kind) is .Some(_) { n += 1 } }
@@ -427,7 +427,7 @@ priv fn whole_of<Msg>(v: ui.View<Msg>, m: ui.engine.Mark) -> Whole {
 }
 
 /// The component `key` of the kind `part`, among those declared so far in this frame.
-fn piece_named<Msg>(v: ui.View<Msg>, part: Piece, key: str) -> Option<Whole> {
+priv fn piece_named<Msg>(v: ui.View<Msg>, part: Piece, key: str) -> Option<Whole> {
     let kind = (PIECES.find_index(|p| p == part) ?? 0).to_u32()
     let bytes: [u8] = v.decl.bytes.view_of()
     let want: [u8] = key
@@ -507,7 +507,7 @@ fn Root.item_of(r: Root, of: ui.Id, key: u64) -> Option<u64> { r.item_at.get_clo
 /// Empty until a frame has drawn it: its own words are then said.
 ///
 /// `does` is what it is when no role says it ("tab").
-fn Root.item_said(r: Root, w: Whole, key: str, does: str = "") -> str {
+priv fn Root.item_said(r: Root, w: Whole, key: str, does: str = "") -> str {
     let .Some(i) = r.item_of(w.id, ui.key(key).bits) else { return "" }
     let x = r.items[i]
     if x.words.is_empty() { return "" }

@@ -23,7 +23,7 @@ priv fn own_name(id: str) -> str { "identifier \"${id}\"" }
 
 /// Whether `rule` asks for a certificate issued by Apple. If so, Apple's notary service is asked as
 /// well.
-fn is_apple(rule: str) -> bool { rule.contains("anchor apple") }
+priv fn is_apple(rule: str) -> bool { rule.contains("anchor apple") }
 
 /// The requirement a feed's signature must meet: it is made by the app's signer, and for exactly
 /// these bytes. Their SHA-256 is part of the name the feed was signed under, so the bytes that are
@@ -35,14 +35,14 @@ fn feed_id(id: str, sha256: str) -> str { "${id}.feed.${sha256}" }
 
 /// The requirement a release's bundle must meet: the app's own rule, plus the version and build the
 /// feed named.
-fn bundle_rule(rule: str, version: str, build: str) -> str {
+priv fn bundle_rule(rule: str, version: str, build: str) -> str {
     "(${rule}) and info [CFBundleShortVersionString] = \"${version}\" and info [CFBundleVersion] = \"${build}\""
 }
 
 /// The one application an archive holds, read from the output of "zipinfo -1" (the names) and
 /// "zipinfo" (their kinds). `.None` when the archive holds anything besides it, a link, or a name
 /// that leads outside it.
-fn app_in(names: str, kinds: str) -> Option<str> {
+priv fn app_in(names: str, kinds: str) -> Option<str> {
     let top = ""
     for name in names.lines() {
         let parts = name.split("/")
@@ -63,7 +63,7 @@ fn app_in(names: str, kinds: str) -> Option<str> {
 
 /// How many bytes an archive takes when unpacked, read from the output of "zipinfo -t", such as "9
 /// files, 1234 bytes uncompressed, …".
-fn unpacked(said: str) -> Option<u64> {
+priv fn unpacked(said: str) -> Option<u64> {
     let words = said.trim().split(" ")
     for i in 1..words.len() {
         if words[i] == "bytes" && i + 1 < words.len() && words[i + 1] == "uncompressed," {

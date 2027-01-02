@@ -10,7 +10,7 @@ namespace marrow
 /// What makes a Blood program an application people install. Its version, its program's name and its entry stay in package.blood.
 @derive(std.Json, std.JsonSchema)
 @std.Json(deny_unknown_fields, rename_all: "camelCase")
-struct App {
+priv struct App {
     /// Where an editor finds what may stand here: "https://marrowkit.com/marrow.schema.json".
     @std.Json(rename: "$$schema") schema: str = ""
     /// The name people see: the bundle's, the menu bar's, the disk image's.
@@ -58,7 +58,7 @@ struct App {
 /// Where an app's releases are, one of three, and for Linux and Windows the key they are known by.
 @derive(std.Json, std.JsonSchema)
 @std.Json(deny_unknown_fields, rename_all: "camelCase")
-struct Updates {
+priv struct Updates {
     /// MarrowKit Release: the app's id there, twelve letters and digits, no secret. "marrow release" writes it here the first time.
     marrowkit: str = ""
     /// GitHub: the repository whose releases hold the files, "owner/repository". It has to be public: installed copies read its latest release.
@@ -73,7 +73,7 @@ struct Updates {
 priv const RELEASES: str = "https://dl.marrowkit.com/d/"
 
 /// The address installed copies ask for updates, "" for an app that does not update itself.
-fn address(app: App) -> str {
+priv fn address(app: App) -> str {
     let .Some(u) = app.updates else { return "" }
     if !u.marrowkit.is_empty() { return "$RELEASES${u.marrowkit}/" }
     if !u.github.is_empty() { return "https://github.com/${u.github}/releases/latest/download/" }
@@ -81,12 +81,12 @@ fn address(app: App) -> str {
 }
 
 /// The public half of the key its releases are known by, "" for none.
-fn known_by(app: App) -> str { if app.updates is .Some(u) { u.key.clone() } else { "" } }
+priv fn known_by(app: App) -> str { if app.updates is .Some(u) { u.key.clone() } else { "" } }
 
 /// A system an app is made for.
 @derive(Copy, Eq, Show, std.Json, std.JsonSchema)
 @std.Json(rename_all: "kebab-case")
-enum System { Mac, Linux, Windows }
+priv enum System { Mac, Linux, Windows }
 
 /// The system's name in a feed, in files and in marrow.json.
 fn System.name(s: System) -> str { match s { .Mac => "mac", .Linux => "linux", .Windows => "windows" } }
@@ -94,12 +94,12 @@ fn System.name(s: System) -> str { match s { .Mac => "mac", .Linux => "linux", .
 /// Blood's two kinds of link-time optimization.
 @derive(Copy, Eq, std.Json, std.JsonSchema)
 @std.Json(rename_all: "kebab-case")
-enum Lto { Thin, Full }
+priv enum Lto { Thin, Full }
 
 /// What a build for Windows says beside the rest.
 @derive(Copy, std.Json, std.JsonSchema)
 @std.Json(deny_unknown_fields, rename_all: "camelCase")
-struct Windows {
+priv struct Windows {
     /// Whether its releases have a bought certificate's signature. It can stay false: Windows then warns whoever downloads the app. Once it is true, a release that would go out without is refused.
     certificate: bool = false
 }
@@ -107,7 +107,7 @@ struct Windows {
 /// What a Linux package says beside the rest.
 @derive(std.Json, std.JsonSchema)
 @std.Json(deny_unknown_fields, rename_all: "camelCase")
-struct Linux {
+priv struct Linux {
     /// Who answers for the .deb, "Name <address>".
     maker: str = ""
     /// One line on what the app does.
@@ -119,7 +119,7 @@ struct Linux {
 /// A file or a folder copied to Contents/Resources, on Linux to lib/<program>/resources.
 @derive(std.Json, std.JsonSchema)
 @std.Json(deny_unknown_fields, rename_all: "camelCase")
-struct Res {
+priv struct Res {
     /// A file or a folder, from the app's folder; or a pattern: * is any part of one name, ? one character, ** any number of folders. A name that begins with a dot is matched only by a pattern that writes it.
     from: str
     /// Its place in Resources; left out, its own last name. For a pattern a folder, Resources itself when left out, in which each file keeps its path from the first part of the pattern with a mark in it: "art/**/*.png" brings art/a/b.png as a/b.png.
@@ -129,7 +129,7 @@ struct Res {
 /// A program inside the bundle, beside the app's own: another main of the package ("entry"), or a program that exists already ("file"), one of the two.
 @derive(std.Json, std.JsonSchema)
 @std.Json(deny_unknown_fields, rename_all: "camelCase")
-struct Helper {
+priv struct Helper {
     /// Its file's name.
     name: str
     /// Another main of the package, "app.sync.main", built as the app is.
@@ -147,7 +147,7 @@ enum Value { Yes, No, Text(str), List(Vec<str>) }
 /// A kind of document the app opens.
 @derive(std.Json, std.JsonSchema)
 @std.Json(deny_unknown_fields, rename_all: "camelCase")
-struct Document {
+priv struct Document {
     /// Its name in Finder.
     name: str
     /// Its extensions, without the dot.
@@ -161,7 +161,7 @@ struct Document {
 /// The disk image's window: its size, the icons' size and where the app and the Applications folder stand.
 @derive(std.Json, std.JsonSchema)
 @std.Json(deny_unknown_fields, rename_all: "camelCase")
-struct Dmg {
+priv struct Dmg {
     /// A PNG as large as the window, or twice as large for a sharp screen. Left out, the ground is white.
     background: str = ""
     /// The window's width.
@@ -183,12 +183,12 @@ struct Dmg {
 /// A step of a build.
 @derive(Copy, Eq, std.Json, std.JsonSchema)
 @std.Json(rename_all: "kebab-case")
-enum Step { BeforeBuild, AfterBundle, AfterSign, AfterPackage }
+priv enum Step { BeforeBuild, AfterBundle, AfterSign, AfterPackage }
 
 /// A command run at a step, in the app's folder, with MARROW_STEP, MARROW_BUNDLE (the application, as it is laid out), MARROW_DIST, MARROW_VERSION and MARROW_BUILD in its environment. One that fails stops the build. A blood it starts is the one its own folder pins.
 @derive(std.Json, std.JsonSchema)
 @std.Json(deny_unknown_fields, rename_all: "camelCase")
-struct Hook {
+priv struct Hook {
     /// When it runs.
     at: Step
     /// The command, a word at a time: ["sh", "art/build.sh"]. No shell reads it, so for "&&" or a variable: ["sh", "-c", "…"].
@@ -498,7 +498,7 @@ priv fn check_dmg(app: App, mut out: Vec<(str, Why)>) {
 /// The checks run in the order of the fields. Each problem names its field as a path into the
 /// description ("id", "schemes[1]", "helpers[0].entry"), which `line_of` turns into a line of
 /// marrow.json, and says why as a reason (rules.blood), which `told` puts in words.
-fn problems(app: App) -> Vec<(str, Why)> {
+priv fn problems(app: App) -> Vec<(str, Why)> {
     let out: Vec<(str, Why)> = []
     check_identity(app, mut out)
     check_schemes(app, mut out)

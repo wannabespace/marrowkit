@@ -5,7 +5,7 @@ namespace marrow
 
 /// A property list of one level, written as text, in the binary form Finder keeps one in: what "plutil -convert binary1"
 /// makes, on a system that has no plutil. .None for a text that holds anything else.
-fn binary_plist(text: str) -> Option<Vec<u8>> {
+priv fn binary_plist(text: str) -> Option<Vec<u8>> {
     let from = text.find("<dict>") ?? return .None
     let to = text.find("</dict>") ?? return .None
     let rest = text[from + 6..to].clone()

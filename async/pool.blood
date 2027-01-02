@@ -24,7 +24,7 @@ struct Told { ticket: u64 }
 struct Report<V> { ticket: u64, part: bool, said: Result<V, Failed> }
 
 /// How often a waiting worker looks whether it was stopped, and how often parts are sent.
-const SLICE: u64 = 50000000
+priv const SLICE: u64 = 50000000
 
 /// Answers the job with `work`, the app's one worker. It is the whole of the block that `Pool.turn` and `Pool.wait` take:
 ///
@@ -129,7 +129,7 @@ fn Job.heard<K, V>(
 }
 
 /// The last line of `text` that says something, or `or`.
-fn last_line(text: str, or: str) -> str {
+priv fn last_line(text: str, or: str) -> str {
     let lines = [l.trim().clone() for l in text.split("\n") if !l.trim().is_empty()]
     if lines.is_empty() { or.clone() } else { lines[lines.len() - 1].clone() }
 }
@@ -156,7 +156,7 @@ pub struct Pool<K, V> {
 }
 
 /// Wakes the loop: a byte into the pool's own pair. One that is full wakes it already.
-fn ring(bell: Option<std.sync.Shared<std.os.Fd>>) needs { std.sys.Net } {
+priv fn ring(bell: Option<std.sync.Shared<std.os.Fd>>) needs { std.sys.Net } {
     if bell is .Some(b) {
         b.with { fd => let _ = try { std.sys.Net.send(fd, "x")?; true } catch { std.sys.IoError { .. } => false } }
     }
@@ -165,7 +165,7 @@ fn ring(bell: Option<std.sync.Shared<std.os.Fd>>) needs { std.sys.Net } {
 /// Makes what a worker wakes the loop by: two ends of a pair that has no name, no address and no port, so nothing outside this
 /// process can reach it, and no permission to use a network is asked of the system. Windows has none in
 /// Blood: there the loop looks again every `SLICE` while an ask runs (`Pool.turn`).
-fn Pool.hang<K, V>(mut p: Pool<K, V>) needs { std.sys.Unix } {
+priv fn Pool.hang<K, V>(mut p: Pool<K, V>) needs { std.sys.Unix } {
     if !p.ends.is_empty() { return }
     let (rd, wr) = try { std.sys.Unix.pair_nonblocking()? } catch { std.sys.IoError { .. } => return }
     p.fds = [rd.borrow().raw_fd()]
@@ -248,7 +248,7 @@ fn Pool.take<K: std.Eq + std.Hash + std.Clone, V: std.Portable>(
     c.settle(key, ticket, move said, now)
 }
 
-fn Pool.drop_run<K, V>(mut p: Pool<K, V>, i: u64) {
+priv fn Pool.drop_run<K, V>(mut p: Pool<K, V>, i: u64) {
     let _ = p.runs.remove(i) ?? return
     let flag = p.flags.remove(i) ?? return
     std.sync.Shared.release_atomic(move flag)

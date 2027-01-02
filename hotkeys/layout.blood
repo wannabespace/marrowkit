@@ -30,13 +30,13 @@ pub extern service Keyboard {
 }
 
 /// The bits of Shift and Command in an event's flags.
-const SHIFT: u64 = 1 << 17
-const COMMAND: u64 = 1 << 20
+priv const SHIFT: u64 = 1 << 17
+priv const COMMAND: u64 = 1 << 20
 
 /// The name of a key in a chord, of the characters it has on this layout: alone, with Command, and with Command and Shift.
 ///
 /// `command` is whether Command is one of the keys held. With Control or Option alone a letter stays the one typed.
-fn chord_name(own: u32, cmd: u32, shifted: u32, command: bool) -> u32 {
+priv fn chord_name(own: u32, cmd: u32, shifted: u32, command: bool) -> u32 {
     if !command && plain(own) { return own }
     // The digits of an AZERTY keyboard need Shift, and its menus take them without.
     if !plain(cmd) && shifted >= '0' && shifted <= '9' { return shifted }
@@ -113,7 +113,7 @@ fn Layout.follow(mut l: Layout) -> bool needs { Keyboard } {
 }
 
 /// The keys of a keyboard whose place is a character's: macOS numbers them from 0 to 50, with three that are not.
-const LAST_KEY: u16 = 50
+priv const LAST_KEY: u16 = 50
 
 priv fn twins_now() -> Vec<(u32, u32)> needs { Keyboard } {
     let out: Vec<(u32, u32)> = []
@@ -128,7 +128,7 @@ priv fn twins_now() -> Vec<(u32, u32)> needs { Keyboard } {
 
 /// The character `[NSEvent charactersByApplyingModifiers: held]` answers for the key `code` pressed with `flags`. The event
 /// is made to be asked and never sent.
-fn key_of(code: u16, flags: u64, held: u64) -> u32 needs { Keyboard } {
+priv fn key_of(code: u16, flags: u64, held: u64) -> u32 needs { Keyboard } {
     let made = Keyboard.key_event(0, code, 1)
     if made == 0 { return 0 }
     // Without this it has what the person holds at this moment.

@@ -3,7 +3,7 @@ namespace marrow
 // The scripts marrow ci writes beside the workflow, whole, as they stand in an app's .github.
 
 /// Blood's own installer: install.sh of this repository, byte for byte, which proof/ship.ts holds it to.
-const INSTALLER: str = r#"#!/bin/sh
+priv const INSTALLER: str = r#"#!/bin/sh
 # POSIX installer for Blood compiler toolchains.
 #
 # Layout under $HOME/.blood (or --root DIR):
@@ -804,7 +804,7 @@ main "$@"
 "#
 
 /// What a window is built with on Linux, fetched by the workflow, or by a person on a machine of theirs.
-const LINUX_TOOLS: str = r#"#!/bin/sh
+priv const LINUX_TOOLS: str = r#"#!/bin/sh
 # What an app in Blood with a window is built and packaged with on Debian and Ubuntu, 22.04 or newer: clang, the headers of
 # the system's window libraries, wgpu-native, which draws, and what makes an AppImage and a .deb. ./marrow doctor says
 # what is there. Run it as root:
@@ -857,7 +857,7 @@ echo "ready: ./marrow doctor"
 "#
 
 /// What an app is built with on a CI's Windows machine, fetched by the workflow. MarrowKit Release's command has the same, byte for byte.
-const WINDOWS_TOOLS: str = r#"# What an app in Blood with a window is built with on the Windows machine of a CI, x64: the version of Blood asked for, clang, and
+priv const WINDOWS_TOOLS: str = r#"# What an app in Blood with a window is built with on the Windows machine of a CI, x64: the version of Blood asked for, clang, and
 # Visual Studio's C tools, which have to be there: a developer prompt's variables are looked up and left for the steps after.
 #
 #   powershell -NoProfile -ExecutionPolicy Bypass -File install-windows.ps1 -Version 0.0.30
@@ -930,7 +930,7 @@ foreach ($line in $said) {
 "#
 
 /// What makes the macOS app on Linux: Debian's own packages.
-const MAC_TOOLS: str = r#"#!/bin/sh
+priv const MAC_TOOLS: str = r#"#!/bin/sh
 set -eu
 command -v apt-get > /dev/null || { echo "this installs Debian's packages alone; ./marrow doctor --for macos names what is needed" >&2; exit 2; }
 export DEBIAN_FRONTEND=noninteractive

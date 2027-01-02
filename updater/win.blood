@@ -13,7 +13,7 @@ namespace updater
 const LIST: str = "files"
 const SEALED: str = "seal"
 
-const NO_SYSTEM: str = "Updates need curl.exe, which Windows brings, and it is not there."
+priv const NO_SYSTEM: str = "Updates need curl.exe, which Windows brings, and it is not there."
 
 priv fn windows() -> bool { std.os.target() == .Windows }
 
@@ -45,7 +45,7 @@ fn own_sum(text: str) -> str {
 }
 
 /// The SHA-256 of the file at `path` by Blood's own hand, or "" when it cannot be read whole.
-fn own_sum_at(path: str) -> str needs { std.sys.Fs } {
+priv fn own_sum_at(path: str) -> str needs { std.sys.Fs } {
     let h = std.crypto.Sha256.new()
     let fd = try { std.sys.Fs.open(path, .Read)? } catch { std.sys.IoError { .. } => return "" }
     let part = std.bytes.Bytes.new()
@@ -211,7 +211,7 @@ priv fn win_env() -> Vec<str> needs { std.sys.Env } {
 }
 
 /// The version in what `ver` says, "Microsoft Windows [Version 10.0.26100.1742]", without its last number.
-fn version_in(said: str) -> str {
+priv fn version_in(said: str) -> str {
     let end = said.rfind("]") ?? return ""
     let from = (said[0..end].rfind(" ") ?? return "") + 1
     let number = said[from..end].clone()
@@ -221,7 +221,7 @@ fn version_in(said: str) -> str {
 }
 
 /// The free bytes in the last line of a folder's listing, in whatever language: its largest number.
-fn room_in(said: str) -> u64 {
+priv fn room_in(said: str) -> u64 {
     let lines = said.trim().split("\n")
     let most = 0u64
     for w in lines[lines.len() - 1].trim().split(" ") { most = std.num.max(most, std.num.parse_u64(w) ?? 0) }
@@ -245,7 +245,7 @@ priv fn may_change(above: str) -> bool needs { std.sys.Fs, std.sys.Process } {
 
 /// What of a zip that holds `<Name>/current` lies under "current", or "" for a folder's own entry. `.None` for a name that would be written
 /// anywhere else, or that Windows has another meaning for.
-fn placed(path: str, name: str) -> Option<str> {
+priv fn placed(path: str, name: str) -> Option<str> {
     let p = path.split("/")
     if p.len() < 3 || p[0] != name || p[1] != "current" || path.contains("\\") || path.contains(":") { return .None }
     for i in 0..p.len() {

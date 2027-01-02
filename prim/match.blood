@@ -224,7 +224,7 @@ priv fn whole_chars(text: str, l: Lit) -> Lit {
 /// the text starts where the letters before it end. This is false for scripts whose letters join or
 /// run from the right (Arabic, Hebrew, the Indic scripts) and for text that contains
 /// direction-changing marks.
-fn parts(text: str) -> bool {
+priv fn parts(text: str) -> bool {
     let i: u64 = 0
     while i < text.len() {
         let d = std.text.decode_char(text, i)

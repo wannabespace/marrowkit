@@ -21,7 +21,7 @@ fn tab_starts(widths: Vec<f32>, gap: f32) -> (Vec<f32>, f32) {
 ///
 /// The strip is `room` wide. It scrolls to `pan` as asked, but never so far that the tab at index
 /// `shown` leaves the strip, and never past the end.
-fn strip_pan(widths: Vec<f32>, shown: u64, room: f32, pan: f32, gap: f32) -> (f32, f32) {
+priv fn strip_pan(widths: Vec<f32>, shown: u64, room: f32, pan: f32, gap: f32) -> (f32, f32) {
     let (starts, total) = tab_starts(widths, gap)
     let most = std.f32.max(0.0, total - room)
     if shown >= widths.len() {
@@ -40,7 +40,7 @@ fn strip_pan(widths: Vec<f32>, shown: u64, room: f32, pan: f32, gap: f32) -> (f3
 ///
 /// It scrolls only while the drag is within `STRIP_EDGE` of an end of the strip (`room` wide),
 /// towards that end, and faster the closer the drag is to it.
-fn strip_edge(x: f32, room: f32, dt: f32) -> f32 {
+priv fn strip_edge(x: f32, room: f32, dt: f32) -> f32 {
     let depth = if x < STRIP_EDGE {
         x - STRIP_EDGE
     } else if x > room - STRIP_EDGE {
@@ -52,4 +52,4 @@ fn strip_edge(x: f32, room: f32, dt: f32) -> f32 {
 }
 
 /// How close to an end of a tab strip a drag has to be to scroll it, in points.
-const STRIP_EDGE: f32 = 32.0
+priv const STRIP_EDGE: f32 = 32.0

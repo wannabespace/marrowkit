@@ -250,10 +250,10 @@ struct Reveal {
 }
 
 /// How many frames a reveal is tried for.
-const REVEAL_TRIES: u64 = 30
+priv const REVEAL_TRIES: u64 = 30
 
 /// How far inside a scroll view's edges a revealed row ends up, in points.
-const REVEAL_MARGIN: f32 = 24.0
+priv const REVEAL_MARGIN: f32 = 24.0
 
 /// What the window knows that a scene does not. The loop passes it to `Root.frame`.
 struct FrameIn {
@@ -921,10 +921,10 @@ priv fn Root.frame_tooltip<Msg>(mut r: Root, scene: ui.Scene<Msg>, key: bool, pr
 }
 
 /// How long the pointer rests on a control before its tooltip shows, in ms.
-const TIP_MS: u32 = 600u32
+priv const TIP_MS: u32 = 600u32
 
 /// How long after a tooltip hides the next control's tooltip shows without a delay, in ms.
-const TIP_WARM_MS: u32 = 400u32
+priv const TIP_WARM_MS: u32 = 400u32
 
 /// The longest time one frame counts for a tooltip or a toast, in ms.
 priv const TICK_MOST: i64 = 1000
@@ -1267,10 +1267,10 @@ fn Root.tip_shown(r: Root) -> Option<(str, ui.Rect, bool)> {
 }
 
 /// How long a toast shows, in ms.
-const TOAST_MS: u32 = 5000u32
+priv const TOAST_MS: u32 = 5000u32
 
 /// How often the root checks its toasts while any shows, in ns.
-const TOAST_TICK: i64 = 250000000
+priv const TOAST_TICK: i64 = 250000000
 
 /// The same while one is going.
 priv const TOAST_GOING: i64 = 50000000

@@ -5,7 +5,7 @@ namespace marrow
 
 /// What a build knows that the description does not say: read from package.blood, git and the
 /// program built.
-struct Facts {
+priv struct Facts {
     /// The program's file name: the package's name.
     exe: str
     version: str
@@ -19,7 +19,7 @@ struct Facts {
 }
 
 /// s as XML text.
-fn xml(s: str) -> str {
+priv fn xml(s: str) -> str {
     s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 }
 
@@ -37,7 +37,7 @@ priv fn strings(items: Vec<str>) -> str {
 priv const PLIST_HEAD: str = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\">\n<dict>\n"
 
 /// The bundle's Info.plist.
-fn info_plist(app: App, f: Facts) -> str {
+priv fn info_plist(app: App, f: Facts) -> str {
     let out = PLIST_HEAD.clone()
     pair(mut out, "CFBundleIdentifier", app.id)
     pair(mut out, "CFBundleName", app.name)
@@ -78,7 +78,7 @@ fn info_plist(app: App, f: Facts) -> str {
 }
 
 /// The entitlements file given to codesign.
-fn entitlements_plist(set: Map<str, Value>) -> str {
+priv fn entitlements_plist(set: Map<str, Value>) -> str {
     let out = PLIST_HEAD.clone()
     for (key, held) in set.entries() {
         let value = match held {
@@ -96,7 +96,7 @@ fn entitlements_plist(set: Map<str, Value>) -> str {
 /// A release's file name for ext, from the description's template. Spaces in the app's name
 /// become hyphens, so the name is one word in a shell and in an address. GitHub writes a name of its own where there is any other mark,
 /// and the feed would name a file that is not there: for it every one of them is a hyphen, and a name with other letters is the program's.
-fn artifact(app: App, f: Facts, ext: str) -> str {
+priv fn artifact(app: App, f: Facts, ext: str) -> str {
     let github = address(app).starts_with("https://github.com/")
     let name = if github && !std.bytes.of_str(app.name).all(|b| b < 128) { f.exe.clone() } else { app.name.replace(" ", "-") }
     let out = app.artifact.replace("{name}", name).replace("{version}", f.version).replace("{build}", f.build).replace("{arch}", f.arch).replace("{channel}", f.channel).replace("{ext}", ext)

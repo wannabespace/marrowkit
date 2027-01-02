@@ -4,7 +4,7 @@ namespace marrow
 
 /// The value of `key` in a manifest's text: what is between the quotes on the first line that
 /// reads `key: "value"`. "" when there is none.
-fn quoted(text: str, key: str) -> str {
+priv fn quoted(text: str, key: str) -> str {
     for line in text.lines() {
         let t = line.trim()
         if !t.starts_with("${key}: \"") { continue }
@@ -16,7 +16,7 @@ fn quoted(text: str, key: str) -> str {
 }
 
 /// What a command works on, read once by `context`.
-struct Ctx {
+priv struct Ctx {
     /// The app's folder, absolute.
     dir: str
     /// Where what is made goes.

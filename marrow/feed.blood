@@ -4,17 +4,17 @@ namespace marrow
 // the maker's way back. Its form is update's, which reads what is written here before it is signed.
 
 /// The feed's file name. There is one feed for each channel, system and processor.
-fn feed_name(app: App, f: Facts) -> str { "${f.channel}-${f.system.name()}-${f.arch}.json" }
+priv fn feed_name(app: App, f: Facts) -> str { "${f.channel}-${f.system.name()}-${f.arch}.json" }
 
 /// The name of the feed signed for a smaller share of installs (`rollout` in a hundred). A host
 /// serves one of these under `feed_name` to go through a staged rollout.
-fn step_name(app: App, f: Facts, rollout: u64) -> str { "${f.channel}-${f.system.name()}-${f.arch}.rollout-$rollout.json" }
+priv fn step_name(app: App, f: Facts, rollout: u64) -> str { "${f.channel}-${f.system.name()}-${f.arch}.rollout-$rollout.json" }
 
 /// The shares that `--rollout steps` signs a feed for, besides the feed for everyone.
-const STEPS: [u64; 3] = [5, 25, 50]
+priv const STEPS: [u64; 3] = [5, 25, 50]
 
 /// One file of a release, as the feed lists it.
-struct Listed { name: str, size: u64, sha256: str }
+priv struct Listed { name: str, size: u64, sha256: str }
 
 /// Where a file of a release is served.
 priv fn file_url(app: App, name: str) -> str {
@@ -25,7 +25,7 @@ priv fn file_url(app: App, name: str) -> str {
 
 /// The feed of this release, dated `date`. A file's URL is its bare name unless the description
 /// gives an address, so the feed and its files can move together from one host to another.
-fn feed_of(app: App, f: Facts, date: str, files: Vec<Listed>) -> updater.Feed {
+priv fn feed_of(app: App, f: Facts, date: str, files: Vec<Listed>) -> updater.Feed {
     updater.Feed {
         feed: 1, id: app.id.clone(), name: app.name.clone(), channel: f.channel.clone(), version: f.version.clone(), build: f.build.clone(), date: date.clone(),
         os: f.system.name().clone(), arch: f.arch.clone(), min_os: f.min_os.clone(),
@@ -34,7 +34,7 @@ fn feed_of(app: App, f: Facts, date: str, files: Vec<Listed>) -> updater.Feed {
 }
 
 /// A feed as the text of its file: JSON with one member on each line.
-fn feed(f: updater.Feed) -> str {
+priv fn feed(f: updater.Feed) -> str {
     let out = "{\n  \"feed\": ${f.feed},\n"
     for m in [("id", f.id.clone()), ("name", f.name.clone()), ("channel", f.channel.clone()), ("version", f.version.clone()), ("build", f.build.clone()), ("date", f.date.clone()), ("os", f.os.clone()), ("arch", f.arch.clone()), ("min_os", f.min_os.clone()), ("notes", f.notes.clone())] {
         out.push("  \"${m.0}\": ${std.json.encode(m.1)},\n")
@@ -51,7 +51,7 @@ fn feed(f: updater.Feed) -> str {
 /// The feed that takes builds back. It is the feed of the earlier release (`earlier`), dated
 /// `date` and given to everyone at once, and it replaces `served`, the feed apps have read by
 /// now. `builds` are the build numbers that must go back. `.Err` says why it cannot be made.
-fn taken_back(earlier: updater.Feed, served: updater.Feed, builds: Vec<str>, date: str) -> Result<updater.Feed, str> {
+priv fn taken_back(earlier: updater.Feed, served: updater.Feed, builds: Vec<str>, date: str) -> Result<updater.Feed, str> {
     let f = updater.Feed { rollout: 100, date: date.clone(), ..earlier.clone() }
     if builds.is_empty() { return .Err("no build is named to take back") }
     for b in builds {

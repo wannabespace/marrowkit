@@ -58,7 +58,7 @@ priv fn codesign(
 ///
 /// It signs from the inside out and never uses `--deep`, which would give the helpers the app's
 /// entitlements.
-fn sign(app: App, c: Ctx, who: str) needs { std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { Stop } {
+priv fn sign(app: App, c: Ctx, who: str) needs { std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { Stop } {
     let b = bundle(app, c)
     if !exists(b) { fail Stop { why: "there is no ${b}: build first", code: 2 } }
     let base = codesign_words(c)
@@ -86,7 +86,7 @@ priv fn notary(file: str, profile: str, keychain: str) needs { std.sys.Process, 
 
 /// notarize: zips the bundle and sends it to the notary, staples the ticket to the bundle, then
 /// runs stapler's and Gatekeeper's own checks.
-fn notarize(app: App, c: Ctx, profile: str) needs { std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { Stop } {
+priv fn notarize(app: App, c: Ctx, profile: str) needs { std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { Stop } {
     let b = bundle(app, c)
     if profile.is_empty() {
         fail Stop { why: "there is nothing to ask Apple with", code: 2, next: "./marrow doctor, which says how to get it" }

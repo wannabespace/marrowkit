@@ -19,15 +19,15 @@ pub enum Arrows { Across, Down, Both }
 
 // Mark bits. The bits below these belong to `mark.blood` and `dock_ui.blood`.
 /// Mark bit: a group.
-const GROUP: u32 = 16384u32
+priv const GROUP: u32 = 16384u32
 /// Mark bit: Left and Right move focus in the group without selecting.
-const GROUP_ACROSS: u32 = 32768u32
+priv const GROUP_ACROSS: u32 = 32768u32
 /// Mark bit: Up and Down move focus in the group without selecting.
-const GROUP_DOWN: u32 = 65536u32
+priv const GROUP_DOWN: u32 = 65536u32
 /// Mark bit: the chosen item of a group.
-const CURRENT: u32 = 131072u32
+priv const CURRENT: u32 = 131072u32
 /// Mark bit: the group is laid out right to left.
-const GROUP_RTL: u32 = 1073741824u32
+priv const GROUP_RTL: u32 = 1073741824u32
 
 /// Marks the node as a group: one Tab stop for all the controls inside it.
 ///
@@ -80,7 +80,7 @@ fn arrows_leave_field<Msg>(mut v: ui.View<Msg>, r: Root, wrap: |move RootMsg| ->
 }
 
 /// The message for an arrow key that leaves the focused field, if this event is one.
-fn Root.leave_field_msg(r: Root, e: ui.InputEvent, rtl: bool) -> Option<RootMsg> {
+priv fn Root.leave_field_msg(r: Root, e: ui.InputEvent, rtl: bool) -> Option<RootMsg> {
     let .Key { key, .. } = e.kind else { return .None }
     if e.mods != (ui.Mods {}) { return .None }
     let caret_at_that_end = if key is ui.KeyIn.Left {
@@ -95,10 +95,10 @@ fn Root.leave_field_msg(r: Root, e: ui.InputEvent, rtl: bool) -> Option<RootMsg>
 }
 
 /// The keys that move inside a group.
-const GROUP_KEYS: [ui.KeyIn; 6] = [ui.KeyIn.Left, ui.KeyIn.Right, ui.KeyIn.Up, ui.KeyIn.Down, ui.KeyIn.Home, ui.KeyIn.End]
+priv const GROUP_KEYS: [ui.KeyIn; 6] = [ui.KeyIn.Left, ui.KeyIn.Right, ui.KeyIn.Up, ui.KeyIn.Down, ui.KeyIn.Home, ui.KeyIn.End]
 
 /// The index `key` moves to from item `at` of `n`, in a group with these arrows (`roving_index`).
-fn arrow_target(key: ui.KeyIn, at: u64, n: u64, arrows: Arrows) -> Option<u64> {
+priv fn arrow_target(key: ui.KeyIn, at: u64, n: u64, arrows: Arrows) -> Option<u64> {
     let horizontal = key is ui.KeyIn.Left | ui.KeyIn.Right
     if horizontal && arrows == Arrows.Down { return .None }
     roving_index(key, at, n, horizontal || arrows == Arrows.Across)
@@ -123,7 +123,7 @@ struct Stop {
 }
 
 /// The arrows a group's mark bits say move focus in it.
-fn moves_of(bits: u32) -> Option<Arrows> {
+priv fn moves_of(bits: u32) -> Option<Arrows> {
     let (across, down) = (bits & GROUP_ACROSS != 0u32, bits & GROUP_DOWN != 0u32)
     if across && down { return .Some(Arrows.Both) }
     if across { return .Some(Arrows.Across) }
@@ -326,7 +326,7 @@ priv const GROUPS_KEPT: u64 = 64
 
 /// Swaps Left and Right when the layout is right to left, so code after it can treat Right as
 /// "forward" and Left as "back" whichever way the page reads.
-fn rtl_key(key: ui.KeyIn, rtl: bool) -> ui.KeyIn {
+priv fn rtl_key(key: ui.KeyIn, rtl: bool) -> ui.KeyIn {
     if !rtl { return key }
     if key is ui.KeyIn.Left { return ui.KeyIn.Right }
     if key is ui.KeyIn.Right { return ui.KeyIn.Left }

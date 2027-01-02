@@ -29,8 +29,8 @@ struct MenuSeen {
 }
 
 /// The kind of a mark that says a row of a menu, and of one that says where a run of its parts is.
-const MARK_ENTRY: u8 = 228u8
-const MARK_PASS: u8 = 229u8
+priv const MARK_ENTRY: u8 = 228u8
+priv const MARK_PASS: u8 = 229u8
 
 /// Where a run of a menu's parts is.
 @derive(Copy, Eq, Show)
@@ -354,7 +354,7 @@ fn Root.menu_on(mut r: Root, name: str, move m: MenuMsg) {
 }
 
 /// Puts down that the menu `name` opened or closed, as `hold` does for every other popup.
-fn Root.menu_change(mut r: Root, name: str, to: bool, why: Why) {
+priv fn Root.menu_change(mut r: Root, name: str, to: bool, why: Why) {
     if why == Why.Imperative { return }
     r.change.push(Change { id: ui.Id.none(), key: name.clone(), value: Val.On { on: to }, was: .Some(Val.On { on: !to }), why, given: false })
 }

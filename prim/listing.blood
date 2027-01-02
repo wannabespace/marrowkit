@@ -104,7 +104,7 @@ pub enum ListDid {
 }
 
 /// How many rows Page Up and Page Down move.
-const LIST_PAGE: u64 = 10
+priv const LIST_PAGE: u64 = 10
 
 /// A list with `chosen` selected.
 pub fn Listing.of(chosen: Vec<u64>) -> Listing { Listing { chosen: chosen.clone() } }
@@ -348,9 +348,9 @@ fn list_item<Msg>(
 }
 
 /// A list's kind as bits of its mark, and back: how its rows know it.
-const LIST_MANUAL: u32 = 65536u32
-const LIST_OPENS: u32 = 131072u32
-const LIST_TREE: u32 = 262144u32
+priv const LIST_MANUAL: u32 = 65536u32
+priv const LIST_OPENS: u32 = 131072u32
+priv const LIST_TREE: u32 = 262144u32
 
 fn list_bits(k: ListKind) -> u32 { (if k.manual { LIST_MANUAL } else { 0u32 }) | (if k.opens { LIST_OPENS } else { 0u32 }) | (if k.tree { LIST_TREE } else { 0u32 }) }
 
@@ -378,7 +378,7 @@ fn list_row_of<Msg: Rooted + std.Clone>(mut v: ui.View<Msg>, r: Root, w: Whole, 
 }
 
 /// The action an input event on a row stands for.
-fn list_action(e: ui.InputEvent, it: Item, kind: ListKind, typed: Typeahead, twist: f32, rtl: bool) -> Option<ListAct> {
+priv fn list_action(e: ui.InputEvent, it: Item, kind: ListKind, typed: Typeahead, twist: f32, rtl: bool) -> Option<ListAct> {
     let (extend, add) = (e.mods.shift, e.mods.cmd || e.mods.ctrl)
     if e.kind is ui.InputKind.Down { button, clicks } {
         if !(button is .Left) || (e.mods.ctrl && !e.mods.cmd) { return .None }

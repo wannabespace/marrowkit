@@ -6,7 +6,7 @@ namespace marrow
 /// package: makes the bundle into a zip and a disk image with its window laid out, writes their
 /// checksums, and writes the channel's feed beside them. With an identity the image is signed;
 /// with a profile as well, it is notarized and stapled.
-fn package(
+priv fn package(
     app: App,
     c: Ctx,
     who: str,

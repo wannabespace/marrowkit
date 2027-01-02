@@ -7,7 +7,7 @@ priv const ICON_KINDS: [str; 10] = ["ic04", "ic11", "ic05", "ic12", "ic07", "ic1
 
 /// Dots of four bytes, red, green, blue and how solid, as the file holds the small ones: each of the four apart, the
 /// solidness first, a run of like bytes shortened.
-fn icon_dots(rgba: [u8]) -> Vec<u8> {
+priv fn icon_dots(rgba: [u8]) -> Vec<u8> {
     let out = std.bytes.Bytes.new()
     out.push_str("ARGB")
     for plane in [3u64, 0, 1, 2] {
@@ -49,7 +49,7 @@ priv fn as_is(mut out: std.bytes.Bytes, row: Vec<u8>, start: u64, end: u64) {
 }
 
 /// The file of pictures, one for each size of ICON_SIZES in its order.
-fn icon_file(pictures: Vec<Vec<u8>>) -> Vec<u8> {
+priv fn icon_file(pictures: Vec<Vec<u8>>) -> Vec<u8> {
     let all = 8u64
     for p in pictures { all += 8 + p.len() }
     let out = std.bytes.Bytes.new()

@@ -45,11 +45,11 @@ struct Layer<Msg> {
 
 /// How long the pointer rests on a trigger before its hover card opens (600 ms), and how long after
 /// it left both the card stays (300 ms).
-const HOVER_REST: i64 = 600000000
-const HOVER_LEAVE: i64 = 300000000
+priv const HOVER_REST: i64 = 600000000
+priv const HOVER_LEAVE: i64 = 300000000
 
 /// How far outside a trigger and its panel the pointer still counts as travelling between them, in points.
-const HOVER_BRIDGE_MARGIN: f32 = 4.0
+priv const HOVER_BRIDGE_MARGIN: f32 = 4.0
 
 /// A message to send once the pointer has rested.
 ///
@@ -74,13 +74,13 @@ fn layers<Msg>(move all: Vec<Option<Layer<Msg>>>) -> Vec<Layer<Msg>> {
 }
 
 /// How many layers of the list are open. They come first.
-fn open_count<Msg>(layers: [Layer<Msg>]) -> u64 { layers.find_index(|l| l.closed) ?? layers.len() }
+priv fn open_count<Msg>(layers: [Layer<Msg>]) -> u64 { layers.find_index(|l| l.closed) ?? layers.len() }
 
 /// The index of the layer that a press or Escape goes to.
 ///
 /// It is the innermost open layer, except that a layer that stands apart (`Scope.apart`) only
 /// counts while focus is inside it. `inside` lists the panels that contain focus.
-fn front_of<Msg>(layers: [Layer<Msg>], inside: Vec<ui.Id>) -> Option<u64> {
+priv fn front_of<Msg>(layers: [Layer<Msg>], inside: Vec<ui.Id>) -> Option<u64> {
     let i = open_count(layers)
     while i > 0 {
         i -= 1
@@ -93,7 +93,7 @@ fn front_of<Msg>(layers: [Layer<Msg>], inside: Vec<ui.Id>) -> Option<u64> {
 ///
 /// "On the way" is the convex hull of both boxes grown by `HOVER_BRIDGE_MARGIN`: the pointer
 /// can travel from a trigger to its hover card without closing it.
-fn between(a: ui.Rect, b: ui.Rect, x: f32, y: f32) -> bool {
+priv fn between(a: ui.Rect, b: ui.Rect, x: f32, y: f32) -> bool {
     let corners: Vec<(f32, f32)> = []
     for r in [a, b] {
         let left = r.x - HOVER_BRIDGE_MARGIN
@@ -143,7 +143,7 @@ fn scopes_of<Msg>(base: Scope, layers: [Layer<Msg>]) -> Vec<Scope> {
 /// panel, so the press reaches nothing below, as with a Mac menu. Without `over` it lies under
 /// the page (for a click-through layer) and only gets presses that land on nothing. Either way
 /// it sends `off` when the button goes down.
-fn backdrop<Msg>(mut v: ui.View<Msg>, key: str, over: bool, move off: Msg) {
+priv fn backdrop<Msg>(mut v: ui.View<Msg>, key: str, over: bool, move off: Msg) {
     v.rect(key, ui.Box { style: v.style(ui.Style { overlay: over, blocks_input: false }), w: .Fill, h: .Fill })
     v.on_drag({ e => if e.kind == ui.DragKind.Start { .Some(off) } else { .None } })
     mark(mut v, CATCHES, 0u32)
@@ -155,7 +155,7 @@ fn catches<Msg>(mut v: ui.View<Msg>) { mark(mut v, CATCHES, 0u32) }
 
 /// What happened in a frame that can close a layer.
 @derive(Copy)
-struct FrameEvents {
+priv struct FrameEvents {
     /// The pointer was pressed.
     pressed: bool,
     /// Focus moved.
@@ -168,7 +168,7 @@ struct FrameEvents {
 ///
 /// `seen` lists the panels that were already open at the last frame. `gone(id)` says whether a
 /// node has left the window.
-fn layers_to_close<Msg>(
+priv fn layers_to_close<Msg>(
     scene: ui.Scene<Msg>,
     layers: [Layer<Msg>],
     seen: Vec<ui.Id>,

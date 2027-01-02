@@ -23,14 +23,14 @@ namespace updater
 // request; "net" allows one download at a time.
 
 /// What tells an app, in its environment, that it was started with nobody asking. `native` reads it.
-const BEHIND: str = "MARROW_BEHIND=1"
+priv const BEHIND: str = "MARROW_BEHIND=1"
 
 /// The first argument that starts the program as a role.
 priv const WORD: str = "--marrow-update"
 
 /// One message from a role to the app. A role prints one message per line.
 @derive(std.Json, Eq, Show)
-struct Told { what: str, version: str = "", text: str = "", percent: u64 = 0, down: bool = false }
+priv struct Told { what: str, version: str = "", text: str = "", percent: u64 = 0, down: bool = false }
 
 /// What is remembered between runs. `last` is a version that was swapped back and that the person
 /// has not been told about yet.
@@ -880,8 +880,8 @@ priv fn apart(cmd: std.sys.Command) -> Option<std.sys.IoChild> needs { std.sys.P
 }
 
 /// How a restart that nobody asked for, and a swap as the app quits, are told apart from a press. They follow "open" or "program".
-const UNASKED: str = " unasked"
-const AT_QUIT: str = " quit"
+priv const UNASKED: str = " unasked"
+priv const AT_QUIT: str = " quit"
 priv fn unasked(how: str) -> bool { how.ends_with(UNASKED) }
 priv fn at_quit(how: str) -> bool { how.ends_with(AT_QUIT) }
 priv fn bare(how: str) -> bool { how.starts_with("program") }

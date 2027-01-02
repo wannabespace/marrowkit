@@ -38,7 +38,7 @@ pub trait Rooted {
 }
 
 /// Mark bit: the panel of a popup the root holds. The mark's words are the popup's name.
-const HELD: u32 = 2147483648u32
+priv const HELD: u32 = 2147483648u32
 
 /// A popup the root holds while it is open.
 @derive(Eq, Show)
@@ -61,7 +61,7 @@ struct HeldPopup {
 }
 
 /// How many frames a popup may be open with no panel drawn before the root gives up on it.
-const HELD_MISSES: u64 = 2
+priv const HELD_MISSES: u64 = 2
 
 /// The message a control sends to open or close the popup `name`.
 ///
@@ -71,10 +71,10 @@ fn held_msg<Msg: Rooted>(name: str, e: PopupMsg, kind: PopupKind, trigger: ui.Id
 }
 
 /// The kinds in the order of the digit that `held_panel` writes before the name.
-const HELD_KINDS: [PopupKind; 5] = [PopupKind.Popover, PopupKind.Peek, PopupKind.Menu, PopupKind.Dialog, PopupKind.Beside]
+priv const HELD_KINDS: [PopupKind; 5] = [PopupKind.Popover, PopupKind.Peek, PopupKind.Menu, PopupKind.Dialog, PopupKind.Beside]
 
 /// The digit `held_home` writes where `held_panel` writes a kind.
-const HELD_HOME: u64 = 9
+priv const HELD_HOME: u64 = 9
 
 /// Marks the node as the panel of the held popup `name`, and says what `kind` of popup it is.
 /// The root finds the panel by this mark. `level` is 0, or for the panel of a menu's submenu
@@ -89,7 +89,7 @@ fn held_panel<Msg>(mut v: ui.View<Msg>, name: str, kind: PopupKind, level: u64 =
 
 /// What ends the key of a held popup's panel: the panel of the popup "sort" has the key
 /// "sort panel", so that it and its button can stand in one parent.
-const HELD_SUFFIX: str = " panel"
+priv const HELD_SUFFIX: str = " panel"
 
 /// The key of the panel of the held popup `name`.
 fn held_key(name: str) -> str { "$name$HELD_SUFFIX" }
@@ -98,7 +98,7 @@ fn held_key(name: str) -> str { "$name$HELD_SUFFIX" }
 priv fn held_name(key: str) -> str { if key.ends_with(HELD_SUFFIX) { key[0..key.len() - HELD_SUFFIX.len()].clone() } else { key.clone() } }
 
 /// The first byte of the mark `hover_opens` leaves: the letter h.
-const HELD_HOVER: u8 = 104u8
+priv const HELD_HOVER: u8 = 104u8
 
 /// Has the held hover card `name` open once the pointer has rested on the node just declared.
 fn hover_opens<Msg>(mut v: ui.View<Msg>, name: str) {
@@ -343,10 +343,10 @@ enum HeldFamily {
 }
 
 /// The families in the order of the digit `held_ids` writes.
-const HELD_FAMILIES: [HeldFamily; 5] = [HeldFamily.Parts, HeldFamily.Combo, HeldFamily.Date, HeldFamily.Side, HeldFamily.Trigger]
+priv const HELD_FAMILIES: [HeldFamily; 5] = [HeldFamily.Parts, HeldFamily.Combo, HeldFamily.Date, HeldFamily.Side, HeldFamily.Trigger]
 
 /// The first byte of the mark `held_ids` leaves: the letter i.
-const HELD_IDS: u8 = 105u8
+priv const HELD_IDS: u8 = 105u8
 
 /// What a component said of its nodes in the last frame: its name, its family, and each node by
 /// a letter ("p" its panel, "b" the box it opens from, "f" its field, "r" its rows).
@@ -390,7 +390,7 @@ priv fn hex_of(digits: [u8]) -> u64 {
 }
 
 /// The first byte of the mark `wake_at` leaves: the letter w.
-const HELD_WAKE: u8 = 119u8
+priv const HELD_WAKE: u8 = 119u8
 
 /// Asks for a frame at the time `at` (the root's clock, `Root.now`): something drawn now will
 /// look different then with nothing having happened, as a suspense boundary does. The loop
@@ -507,7 +507,7 @@ fn Root.menu(r: Root, name: str) -> Menu {
 }
 
 /// How many closed menus keep what was typed on them (a select chooses by letters while shut).
-const SHUT_MENUS: u64 = 4
+priv const SHUT_MENUS: u64 = 4
 
 /// The name the root holds the context menu by. There is one at a time.
 const HELD_CONTEXT: str = "context menu"

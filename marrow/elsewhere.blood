@@ -61,7 +61,7 @@ priv fn cache() -> str needs { std.sys.Env } {
 
 /// Why an app cannot be made for macOS here, "" when nothing in its manifest says so: C or Objective-C of its own, which
 /// reads Apple's headers, and those are for a Mac alone.
-fn needs_mac(manifest: str) -> str {
+priv fn needs_mac(manifest: str) -> str {
     let text = strip_comments_and_spaces(manifest)
     let at = text.find("ffi:Ffi{") ?? return ""
     let ffi = braced(text, at + 7)

@@ -8,10 +8,10 @@ namespace async
 // nanoseconds.
 
 /// `s` seconds in nanoseconds, held to a length that can be added to a time.
-fn ns(s: i64) -> i64 { std.num.clamp(s, 0, 4000000000) * 1000000000 }
+priv fn ns(s: i64) -> i64 { std.num.clamp(s, 0, 4000000000) * 1000000000 }
 
 /// What `Rules.fresh_s` is when nothing is said: only `stale` and `ask` ask again.
-const ALWAYS: i64 = std.i64.MAX
+priv const ALWAYS: i64 = std.i64.MAX
 
 /// When one question is asked again, and how long its answer is kept. All in seconds.
 @derive(Copy, Eq, Show)
@@ -248,7 +248,7 @@ fn Cache.busy<K, V>(c: Cache<K, V>) -> bool {
 }
 
 /// How long after its `n`-th failure in a row an ask goes again: 1 s, 2 s, 4 s, to 30 s.
-fn backoff(n: u64) -> i64 { ns([1i64, 2, 4, 8, 16, 30][std.num.min(std.num.max(n, 1) - 1, 5)]) }
+priv fn backoff(n: u64) -> i64 { ns([1i64, 2, 4, 8, 16, 30][std.num.min(std.num.max(n, 1) - 1, 5)]) }
 
 /// Takes what came for the ask `ticket`. An answer to an ask that is no longer the one out for its question (it was `set`,
 /// forgotten or timed out) is dropped.

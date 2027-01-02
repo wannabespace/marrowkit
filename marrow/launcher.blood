@@ -8,10 +8,10 @@ namespace marrow
 pub const VERSION: str = "0.1.0"
 
 /// The form of ./marrow. It goes up only when a caller that knew the one before would be wrong.
-const FORM: u64 = 1
+priv const FORM: u64 = 1
 
 /// What ./marrow --about prints: one line of JSON, its members only ever added to.
-fn about(program: str) -> str {
+priv fn about(program: str) -> str {
     let list: Vec<str> = []
     let all = commands()
     all.append_move(of_itself())
@@ -25,7 +25,7 @@ fn about(program: str) -> str {
 priv fn in_quotes(text: str) -> str { text.replace("'", "'\\''") }
 
 /// The script. local is for packages fetched from a folder of this Mac, which Blood allows only when told.
-fn launcher(program: str, local: bool) -> str {
+priv fn launcher(program: str, local: bool) -> str {
     let allow = if local { "export BLOOD_PKG_ALLOW_LOCAL=1\n" } else { "" }
     SCRIPT.replace("{form}", "$FORM").replace("{allow}", allow).replace("{program}", program).replace("{about}", in_quotes(about(program))).replace("{help}", in_quotes(usage()))
 }

@@ -14,7 +14,7 @@ priv fn on_windows() -> bool { std.os.target() == .Windows }
 priv fn slashes(path: str) -> str { path.replace("\\", "/") }
 
 /// Whether `path` is whole: from /, or on Windows from a drive.
-fn is_whole(path: str) -> bool { path.starts_with("/") || (path.len() > 2 && path.byte(1) == 58 && (path.byte(2) == 47 || path.byte(2) == 92)) }
+priv fn is_whole(path: str) -> bool { path.starts_with("/") || (path.len() > 2 && path.byte(1) == 58 && (path.byte(2) == 47 || path.byte(2) == 92)) }
 
 /// The folder `dir` by its whole path, "" when there is none. Git's own pwd says /d/work, which no program of Windows knows.
 priv fn whole_path(dir: str) -> str needs { std.sys.Process } { capture(if on_windows() { ["cygpath", "-am", "."] } else { ["pwd", "-P"] }, dir).trim().clone() }
@@ -24,7 +24,7 @@ priv fn windows_home(app: App, c: Ctx) -> str { "${bundle(app, c)}/current" }
 
 /// Says in a program's own header that it has a window, so that Explorer opens no console with it. Blood links
 /// every program for a console (anomalyco/blood#4796). `.None` when `exe` is no program of Windows.
-fn windowed(move exe: Vec<u8>) -> Option<Vec<u8>> {
+priv fn windowed(move exe: Vec<u8>) -> Option<Vec<u8>> {
     let out = exe
     if out.len() < 64 || out[0] != 77 || out[1] != 90 { return .None }
     let at = out[60].to_u64() + out[61].to_u64() * 256 + out[62].to_u64() * 65536 + out[63].to_u64() * 16777216
@@ -84,7 +84,7 @@ exit 0
 
 /// Why a release with this `signer` cannot be made: a certificate comes and goes by a word in marrow.json, never by a variable that
 /// is missing one day. "" when it can.
-fn certificate_trouble(app: App, signer: str) -> Option<Stop> {
+priv fn certificate_trouble(app: App, signer: str) -> Option<Stop> {
     if app.windows.certificate == !signer.is_empty() { return .None }
     if app.windows.certificate {
         return .Some(Stop { why: "marrow.json says this app's releases have a certificate's signature, and $SIGNER is not set", code: 2, next: "set it to what signs; or, to release without a certificate from now on, take \"windows\": { \"certificate\": true } out of marrow.json" })

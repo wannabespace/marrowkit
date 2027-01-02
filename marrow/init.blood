@@ -15,7 +15,7 @@ priv const CAPS: str = "caps: [.Fs, .Process, .Env, .Clock, .Random, .Stdio]"
 ///
 /// The item goes right after the field's "[": on a line of its own when the list is written
 /// over several lines, else on the same line, before what is there.
-fn with_item(text: str, field_name: str, item: str) -> str {
+priv fn with_item(text: str, field_name: str, item: str) -> str {
     let toks = tokens(text)
     if field(toks, 0, field_name) is .Some(i) {
         if i + 2 >= toks.len() || toks[i + 2].text != "[" { return "" }
@@ -37,7 +37,7 @@ fn with_item(text: str, field_name: str, item: str) -> str {
 }
 
 /// Whether a manifest names `package` among its dependencies.
-fn depends_on(manifest: str, package: str) -> bool { strip_comments_and_spaces(manifest).contains("Dep{name:\"${package}\"") }
+priv fn depends_on(manifest: str, package: str) -> bool { strip_comments_and_spaces(manifest).contains("Dep{name:\"${package}\"") }
 
 /// new .: gives marrow to the Blood app in the folder the person stands in. It adds the
 /// dependency and its grant to the manifest, and writes marrow.json, ./marrow, AGENTS.md and the lock. Whatever of these the

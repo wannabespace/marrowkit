@@ -3,7 +3,7 @@ namespace prim
 // The blinking of the text caret.
 
 /// How long the caret is visible, and then hidden, while its field waits for input (530 ms).
-const CARET_BLINK: i64 = 530000000
+priv const CARET_BLINK: i64 = 530000000
 
 /// The blink state of the caret.
 @derive(Copy, Eq, Show)

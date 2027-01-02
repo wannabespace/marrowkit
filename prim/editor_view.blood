@@ -178,7 +178,7 @@ fn layout_editor<Msg>(mut v: ui.View<Msg>, e: edit.Editor, font: ui.Font, width:
 /// `xs` are the grapheme positions, summed one grapheme at a time. This scales them so that the
 /// last one equals `full`, the width of the line measured as a whole (which includes the kerning
 /// between graphemes).
-fn fit_xs(xs: Vec<f32>, full: f32) -> Vec<f32> {
+priv fn fit_xs(xs: Vec<f32>, full: f32) -> Vec<f32> {
     let n = xs.len()
     if n == 0 || xs[n - 1] <= 0.0 || full <= 0.0 { return xs.clone() }
     let k = full / xs[n - 1]
@@ -201,7 +201,7 @@ fn EditLayout.x_of(l: EditLayout, at: u64) -> f32 {
 }
 
 /// The grapheme boundary in line `i` that is nearest to `x`.
-fn EditLayout.at_x(l: EditLayout, i: u64, x: f32) -> u64 {
+priv fn EditLayout.at_x(l: EditLayout, i: u64, x: f32) -> u64 {
     let ln = l.lines[i]
     let best: u64 = 0
     for k in 0..ln.stops.len() {

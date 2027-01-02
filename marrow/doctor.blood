@@ -10,7 +10,7 @@ priv struct Need { tool: str, why: str, get: str, must: bool }
 /// Returns whether it can build.
 ///
 /// Of the keychain it asks only for the names of the signing certificates, and Apple only whether a named profile works.
-fn doctor(args: Vec<str>) -> bool needs { std.sys.Process, std.sys.Stdio, std.sys.Env } {
+priv fn doctor(args: Vec<str>) -> bool needs { std.sys.Process, std.sys.Stdio, std.sys.Env } {
     let ok = mac_has_tools()
     say("")
     if !ok {

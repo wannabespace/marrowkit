@@ -42,7 +42,7 @@ pub fn alpha<Msg>(scene: ui.Scene<Msg>, id: ui.Id) -> f32 {
 pub fn stops<Msg>(scene: ui.Scene<Msg>) -> Vec<(ui.Id, ui.Rect)> { prim.tab_stops(scene, ui.Id.none()).filter(|s| !pointers(scene, s.0)) }
 
 /// Whether only the pointer uses `id`.
-fn pointers<Msg>(scene: ui.Scene<Msg>, id: ui.Id) -> bool { prim.marked(scene, id).0 & prim.CATCHES != 0u32 }
+priv fn pointers<Msg>(scene: ui.Scene<Msg>, id: ui.Id) -> bool { prim.marked(scene, id).0 & prim.CATCHES != 0u32 }
 
 /// The control that a press at this point would reach, or the empty id when nothing there takes a
 /// press.
@@ -118,7 +118,7 @@ pub fn node<Msg>(scene: ui.Scene<Msg>, id: ui.Id) -> Option<Node> {
 }
 
 /// The nodes that are marked disabled in the last frame, with their boxes.
-fn disabled_marks<Msg>(scene: ui.Scene<Msg>) -> Vec<(ui.Id, ui.Rect)> {
+priv fn disabled_marks<Msg>(scene: ui.Scene<Msg>) -> Vec<(ui.Id, ui.Rect)> {
     let shown = scene.slab.shown
     let n = std.num.min(shown.id.len(), shown.presented.len())
     [(shown.id[mk.node.to_u64()], shown.presented[mk.node.to_u64()]) for mk in scene.slab.v.decl.marks if (mk.flags & ui.DISABLED) != 0u8 && mk.node.to_u64() < n]
@@ -155,14 +155,14 @@ pub fn describe<Msg>(scene: ui.Scene<Msg>, id: ui.Id) -> str {
 
 /// The message for a click on a control that no press can reach. It names the control and, when
 /// another control takes the press at that point, names that one too.
-fn unreachable<Msg>(scene: ui.Scene<Msg>, n: Node) -> str {
+priv fn unreachable<Msg>(scene: ui.Scene<Msg>, n: Node) -> str {
     let over = hit(scene, n.rect.x + n.rect.w / 2.0, n.rect.y + n.rect.h / 2.0)
     "no press reaches ${n.text()}: ${if over.is_none() { "it is out of view, or under something" } else { "${describe(scene, over)} takes it there" }}"
 }
 
 /// The message for a search that found nothing. It names the role and name that were looked for and
 /// lists the names that role has in this frame.
-fn missing<Msg>(scene: ui.Scene<Msg>, role: ui.engine.Role, name: str) -> str {
+priv fn missing<Msg>(scene: ui.Scene<Msg>, role: ui.engine.Role, name: str) -> str {
     let have = ""
     for n in all(scene, role) {
         if !have.is_empty() { have.push(", ") }

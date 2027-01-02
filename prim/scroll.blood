@@ -13,11 +13,11 @@ const SCROLL_SLACK: f32 = 2.0
 
 /// How long a scroller stays visible after the view last moved, in nanoseconds; and after the
 /// pointer has left the view, which is shorter: nobody is looking where it was.
-const SCROLLER_LINGER: i64 = 1200000000
-const SCROLLER_LEFT: i64 = 400000000
+priv const SCROLLER_LINGER: i64 = 1200000000
+priv const SCROLLER_LEFT: i64 = 400000000
 
 /// The narrowest a scroller thumb gets, in points.
-const THUMB_MIN: f32 = 28.0
+priv const THUMB_MIN: f32 = 28.0
 
 /// The state of one scroll view, as the last frame showed it.
 @derive(Copy, Eq, Show)
@@ -94,7 +94,7 @@ fn edge_step(s: Scrolled, y: f32, dt: f32) -> f32 {
 }
 
 /// The fastest a drag past the edge scrolls, in points per second.
-const EDGE_MOST: f32 = 2400.0
+priv const EDGE_MOST: f32 = 2400.0
 
 /// What the person does to a scrollbar.
 @derive(Copy, Eq, Show)
@@ -288,10 +288,10 @@ fn pin_at<Msg>(mut scene: ui.Scene<Msg>, id: ui.Id, mut s: Scrolled, y: f32) {
 /// How wide a scrollbar's thumb is drawn, and with the pointer on it; how far it stands from the edge;
 /// and how wide the strip is that takes the pointer for it, which is more than is drawn so that it is
 /// easy to take.
-const BAR_W: f32 = 6.0
-const BAR_WIDE: f32 = 8.0
-const BAR_EDGE: f32 = 3.0
-const BAR_ROOM: f32 = 12.0
+priv const BAR_W: f32 = 6.0
+priv const BAR_WIDE: f32 = 8.0
+priv const BAR_EDGE: f32 = 3.0
+priv const BAR_ROOM: f32 = 12.0
 
 /// The stamp by which the frame knows the scrollbar of the view `list` from that of any other.
 priv fn bar_stamp(list: ui.Id) -> u32 { ((list.bits ^ (list.bits >> 32)) & 0x7fffffff).to_u32() | 0x80000000u32 }
@@ -351,7 +351,7 @@ fn scroller<Msg: Rooted>(mut v: ui.View<Msg>, key: str, list: ui.Id, s: Scrolled
 priv const BAR_REST: f32 = 0.5
 
 /// How much of the previous page stays visible after a page scroll: about one line, in points.
-const PAGE_KEEP: f32 = 40.0
+priv const PAGE_KEEP: f32 = 40.0
 
 /// `s` with a request to scroll one page (a viewport minus a line), or to the top or the end.
 fn paged(s: Scrolled, to: PageScroll) -> Scrolled {

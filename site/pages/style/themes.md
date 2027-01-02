@@ -13,7 +13,7 @@ order: 8.5
 
 `scheme_of` is a control for your settings: System, Light, Dark. Draw it at the width you want, and `run` hears it.
 
-```blood file=examples/tasks/gallery.blood name=app.blood line="scheme_of(mut v, "theme", 240.0, r, t)"
+```blood file=examples/tasks/gallery_tests.blood name=app.blood line="scheme_of(mut v, "theme", 240.0, r, t)"
 ```
 
 The choice lasts until the app quits. To keep it, save `turn.scheme` once a turn, in the block `run_each` calls each turn:

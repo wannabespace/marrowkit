@@ -27,7 +27,7 @@ priv fn own_key(app: App) -> str needs { std.sys.Env } {
 priv const PRIVATE_HEAD: [u8; 16] = [48, 46, 2, 1, 0, 48, 5, 6, 3, 43, 101, 112, 4, 34, 4, 32]
 
 /// A private key's file (PEM) made from its 32-byte seed.
-fn private_file(seed: [u8; 32]) -> str {
+priv fn private_file(seed: [u8; 32]) -> str {
     let all: Vec<u8> = []
     for b in PRIVATE_HEAD { all.push(b) }
     for b in seed { all.push(b) }
@@ -35,7 +35,7 @@ fn private_file(seed: [u8; 32]) -> str {
 }
 
 /// The seed in a private key's file, whether `private_file` or OpenSSL wrote it.
-fn seed_of(text: str) -> Option<[u8; 32]> {
+priv fn seed_of(text: str) -> Option<[u8; 32]> {
     let body = text.trim().replace("-----BEGIN PRIVATE KEY-----", "").replace("-----END PRIVATE KEY-----", "").trim()
     let all = try { std.enc.base64_decode_vec(std.bytes.of_str(body), std.enc.Base64.Standard)? } catch { std.Malformed { .. } => return .None }
     if all.len() != 48 { return .None }

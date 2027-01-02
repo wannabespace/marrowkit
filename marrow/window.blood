@@ -6,7 +6,7 @@ namespace marrow
 /// window: it uses ui.app. none: it does not, and nothing it has could open one. unknown: it has C or Objective-C of its
 /// own, which may; the built program will tell.
 @derive(Copy, Eq)
-enum Kind { Window, None, Unknown }
+priv enum Kind { Window, None, Unknown }
 
 fn Kind.name(k: Kind) -> str { match k { .Window => "window", .None => "none", .Unknown => "unknown" } }
 
@@ -39,7 +39,7 @@ priv fn strip_comments_and_spaces(text: str) -> str {
 }
 
 /// What package.blood says of a window. A package used by tests alone is no part of the program.
-fn kind_of(manifest: str) -> Kind {
+priv fn kind_of(manifest: str) -> Kind {
     let halves = strip_comments_and_spaces(manifest).split("test_deps:[")
     let all = halves[0].clone()
     if halves.len() > 1 {

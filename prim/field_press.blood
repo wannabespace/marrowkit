@@ -28,7 +28,7 @@ struct FieldPress {
 /// The selection `(anchor, head)` after dragging to byte `at`, starting from the selection `from..to`.
 ///
 /// After a double click (`clicks == 2`) it extends by whole words.
-fn extend_selection(text: str, from: u64, to: u64, clicks: u64, at: u64) -> (u64, u64) {
+priv fn extend_selection(text: str, from: u64, to: u64, clicks: u64, at: u64) -> (u64, u64) {
     let (start, end) = if clicks == 2 { word_span(text, at) } else { (at, at) }
     if start < from { (to, start) } else { (from, std.num.max(to, end)) }
 }

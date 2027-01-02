@@ -5,8 +5,8 @@ namespace prim
 
 /// How long a step button must be held before it starts repeating, and the interval between
 /// repeats.
-const HOLD_AFTER: i64 = 400000000
-const HOLD_EVERY: i64 = 60000000
+priv const HOLD_AFTER: i64 = 400000000
+priv const HOLD_EVERY: i64 = 60000000
 
 /// A message to a number field.
 @derive(Eq)
@@ -74,7 +74,7 @@ priv fn plain_number(text: str, partly: bool) -> Option<str> {
 }
 
 /// The number that `text` is, or `.None` when it is not a number.
-fn number_of(text: str) -> Option<f64> {
+priv fn number_of(text: str) -> Option<f64> {
     let s = plain_number(text, false)?
     if s.starts_with(".") { s = "0$s" } else if s.starts_with("-.") { s = "-0${s[1..]}" }
     if s.ends_with(".") { s = "${s}0" }
@@ -221,7 +221,7 @@ fn number_holds<Msg>(mut v: ui.View<Msg>, n: Number, up: bool, field: ui.Id, wra
     hears(mut v, { move e => if hold_of(e, n, up, field) is .Some(m) { ui.Reply.Send(wrap(m)) } else { ui.Reply.Pass } })
 }
 
-fn hold_of(e: ui.InputEvent, n: Number, up: bool, field: ui.Id) -> Option<NumberMsg> {
+priv fn hold_of(e: ui.InputEvent, n: Number, up: bool, field: ui.Id) -> Option<NumberMsg> {
     match e.kind {
         .Down { button, .. } => {
             if !(button is .Left) || e.mods.ctrl || e.mods.cmd { return .None }

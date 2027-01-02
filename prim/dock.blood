@@ -23,7 +23,7 @@ fn travelled(dx: f32, dy: f32) -> bool { dx * dx + dy * dy >= DRAG_AFTER * DRAG_
 
 /// How long the pointer must rest on a seam before the seam is highlighted (VS Code's sash hover
 /// delay), and how far an arrow key moves a seam, alone and with Shift.
-const SEAM_HOVER: i64 = 300000000
+priv const SEAM_HOVER: i64 = 300000000
 const SEAM_STEP: f32 = 16.0
 const SEAM_LEAP: f32 = 80.0
 

@@ -18,7 +18,7 @@ namespace prim
 // every pointer move over it, so only the focused node gets one.
 
 /// Mark bit: the node reacts to `on_click` and Space, never to Enter.
-const TURNS: u32 = 262144u32
+priv const TURNS: u32 = 262144u32
 
 /// Mark bit: the node takes pointer input but is not a Tab stop.
 const CATCHES: u32 = 524288u32
@@ -68,7 +68,7 @@ fn focusable_disabled<Msg>(mut v: ui.View<Msg>) {
 }
 
 /// Turns a key event into a press: sends `msg` on key down, swallows key repeats, passes other keys on.
-fn key_press<Msg: std.Clone>(e: ui.InputEvent, enter: bool, msg: Msg) -> ui.Reply<Msg> {
+priv fn key_press<Msg: std.Clone>(e: ui.InputEvent, enter: bool, msg: Msg) -> ui.Reply<Msg> {
     if !presses(e, enter) { return ui.Reply.Pass }
     if e.kind is ui.InputKind.Key { repeat, .. } && repeat { return ui.Reply.Take }
     ui.Reply.Send(msg.clone())

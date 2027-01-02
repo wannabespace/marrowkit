@@ -3,7 +3,7 @@ namespace marrow
 // A macOS program (Mach-O) as Blood's `binfmt` reads it, on a Mac and on Linux alike.
 
 /// The program for Apple silicon in b, alone or among others'; .None for anything else.
-fn mac_program(b: [u8]) -> Option<binfmt.Mach64File> {
+priv fn mac_program(b: [u8]) -> Option<binfmt.Mach64File> {
     let (at, size) = binfmt.pick_slice(b, binfmt.CPU_TYPE_ARM64)?
     let f = binfmt.parse_macho64_at(b, at, size)?
     if f.header.cputype == binfmt.CPU_TYPE_ARM64 { .Some(f) } else { .None }
@@ -15,7 +15,7 @@ priv fn mac_program_at(path: str) -> Option<binfmt.Mach64File> needs { std.sys.F
 }
 
 /// The oldest macOS the linker recorded in it, "" when it says none.
-fn least_macos(f: binfmt.Mach64File) -> str {
+priv fn least_macos(f: binfmt.Mach64File) -> str {
     let v = binfmt.decode_version((f.build ?? return "").minos)
     "${v.major}.${v.minor}${if v.patch > 0 { ".${v.patch}" } else { "" }}"
 }

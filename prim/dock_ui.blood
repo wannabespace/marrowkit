@@ -7,10 +7,10 @@ namespace prim
 
 /// The bits a mark puts on its node. The mark's stamp is the group's id for a strip, a tab and a
 /// body, and the index for a seam and a crossing.
-const DOCK_STRIP: u32 = 1048576u32
+priv const DOCK_STRIP: u32 = 1048576u32
 const DOCK_TAB: u32 = 2097152u32
-const DOCK_BODY: u32 = 4194304u32
-const DOCK_SEAM: u32 = 8388608u32
+priv const DOCK_BODY: u32 = 4194304u32
+priv const DOCK_SEAM: u32 = 8388608u32
 const DOCK_CROSS: u32 = 16777216u32
 
 /// Marks the target node as the tab strip of group `id`, or as its title when it shows no tabs.

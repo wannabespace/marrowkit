@@ -47,7 +47,7 @@ fn same(a: Vec<Chord>, b: Vec<Chord>) -> bool {
 priv fn begins(a: Vec<Chord>, b: Vec<Chord>) -> bool { a.len() < b.len() && same(a, [b[i] for i in 0..a.len()]) }
 
 /// The keys that have a name, as a file and a native menu write them.
-const NAMES: [(str, ui.KeyIn); 15] = [
+priv const NAMES: [(str, ui.KeyIn); 15] = [
     ("enter", ui.KeyIn.Enter), ("tab", ui.KeyIn.Tab), ("escape", ui.KeyIn.Escape), ("space", ui.KeyIn.Space),
     ("backspace", ui.KeyIn.Backspace), ("delete", ui.KeyIn.Delete), ("insert", ui.KeyIn.Insert),
     ("up", ui.KeyIn.Up), ("down", ui.KeyIn.Down), ("left", ui.KeyIn.Left), ("right", ui.KeyIn.Right),
@@ -145,7 +145,7 @@ priv fn key_label(key: ui.KeyIn, mac: bool) -> str {
 }
 
 /// `label` as a given system writes it: `mac` for the Mac's, else Windows' and Linux's.
-fn label_on(mac: bool, ks: Vec<Chord>) -> str {
+priv fn label_on(mac: bool, ks: Vec<Chord>) -> str {
     let all: Vec<str> = []
     for c0 in ks {
         let c = canon(c0)

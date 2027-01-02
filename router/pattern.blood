@@ -147,13 +147,13 @@ fn Pattern.beats(a: Pattern, b: Pattern) -> bool {
 
 /// The pattern a path matched (its index in the list given to `pick`) and the parameters.
 @derive(Eq, Show)
-struct Match { index: u64, params: Params }
+priv struct Match { index: u64, params: Params }
 
 /// The most specific pattern that matches the path (`Pattern.beats`), or `.None` when none matches.
 ///
 /// Of two equally specific patterns the earlier wins. So the order of the list only matters when
 /// two patterns have the same shape.
-fn pick(patterns: [Pattern], path: str) -> Option<Match> {
+priv fn pick(patterns: [Pattern], path: str) -> Option<Match> {
     let best: Option<Match> = .None
     for i in 0..patterns.len() {
         let params = patterns[i].matches(path) ?? continue

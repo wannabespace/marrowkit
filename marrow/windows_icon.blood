@@ -54,7 +54,7 @@ priv fn windows_picture(app: App, c: Ctx) -> str needs { std.sys.Fs } {
 }
 
 /// The icon a package's manifest gives its program: `windows: Windows { icon: "app.ico" }`.
-fn named_icon(manifest: str) -> str {
+priv fn named_icon(manifest: str) -> str {
     let at = manifest.find("windows: Windows {") ?? return ""
     let rest = manifest[at..manifest.len()].clone()
     let from = (rest.find("icon: \"") ?? return "") + "icon: \"".len()

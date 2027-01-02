@@ -278,7 +278,7 @@ struct ListRow { key: str, label: str, off: bool = false, level: u64 = 0, open: 
 fn ListRow.item(x: ListRow) -> Item { Item { key: ui.key(x.key).bits, label: x.label.clone(), disabled: x.off, level: x.level, open: x.open } }
 
 /// The rows of the list at the node `id`, as the last frame drew them.
-fn Root.list_rows(r: Root, id: ui.Id) -> Vec<ListRow> { [x.row() for x in r.items if x.of == id] }
+priv fn Root.list_rows(r: Root, id: ui.Id) -> Vec<ListRow> { [x.row() for x in r.items if x.of == id] }
 
 fn Member.row(x: Member) -> ListRow { ListRow { key: x.key.clone(), label: x.words.clone(), off: x.off, level: x.level, open: x.open, of: x.round } }
 

@@ -77,7 +77,7 @@ priv fn mirrored(r: ui.Rect, vp: ui.Rect) -> ui.Rect { ui.Rect.new(vp.x * 2.0 + 
 /// away. It flips above the anchor when it does not fit below and there is more room above. Then
 /// it is clamped inside the viewport, over its anchor if necessary, so a list never hangs off
 /// the window.
-fn place(anchor: ui.Rect, h: f32, vp: ui.Rect, gap: f32) -> f32 {
+priv fn place(anchor: ui.Rect, h: f32, vp: ui.Rect, gap: f32) -> f32 {
     let bottom = vp.y + vp.h
     let below = anchor.y + anchor.h + gap
     let above = anchor.y - gap - h

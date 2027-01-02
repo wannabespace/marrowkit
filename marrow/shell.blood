@@ -17,7 +17,7 @@ namespace marrow
 /// - `next`: the command to run next, when there is one.
 /// - `cause` and `kind`: for code 6 only, for `--json`.
 /// - `problems`: what is wrong with the description, for `--json`, as JSON.
-struct Stop { why: str, code: u8 = 1, next: str = "", cause: str = "", kind: str = "", problems: str = "" }
+priv struct Stop { why: str, code: u8 = 1, next: str = "", cause: str = "", kind: str = "", problems: str = "" }
 
 /// Prints one line to standard output. A closed output is not an error.
 priv fn say(text: str) needs { std.sys.Stdio } {
@@ -26,7 +26,7 @@ priv fn say(text: str) needs { std.sys.Stdio } {
 
 /// A command as a person would type it: its words joined by spaces, with quotes around a word
 /// that is empty or has a space.
-fn shown(words: Vec<str>) -> str {
+priv fn shown(words: Vec<str>) -> str {
     let out = ""
     for w in words {
         if !out.is_empty() { out.push(" ") }
@@ -46,7 +46,7 @@ priv fn command(words: Vec<str>, dir: str) -> std.sys.Command {
 }
 
 /// The program a command is of: what `/usr/bin/env` starts, and not itself.
-fn program_of(words: Vec<str>) -> str {
+priv fn program_of(words: Vec<str>) -> str {
     let i = 0u64
     while i + 1 < words.len() && (words[i] == "/usr/bin/env" || words[i] == "-u" || words[i].contains("=")) { i += if words[i] == "-u" { 2 } else { 1 } }
     words[std.num.min(i, words.len() - 1)].clone()

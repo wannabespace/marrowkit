@@ -34,7 +34,7 @@ pub enum Rule {
 }
 
 /// The name of a rule in a report.
-fn Rule.slug(r: Rule) -> str {
+priv fn Rule.slug(r: Rule) -> str {
     match r {
         Rule.OneStop => "one-stop",
         Rule.TabOrder => "tab-order",

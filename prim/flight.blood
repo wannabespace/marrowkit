@@ -103,7 +103,7 @@ fn Dock.shown(d: Dock, t: Tiles, at: Area, now: i64) -> Vec<Pane> {
 /// Whether the groups of `t` are still moving.
 fn Dock.flies(d: Dock, t: Tiles) -> bool { !d.flight.all.is_empty() && d.flight.nodes == t.nodes }
 
-fn Dock.lag(d: Dock, group: u64, now: i64) -> Lags {
+priv fn Dock.lag(d: Dock, group: u64, now: i64) -> Lags {
     for g in d.flight.all { if g.group == group { return g.at(gone(d.flight.since, now), d.pace) } }
     Lags { group }
 }

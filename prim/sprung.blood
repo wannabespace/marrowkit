@@ -10,7 +10,7 @@ namespace prim
 // Nothing here uses `ui`. Times are a frame's clock in nanoseconds (`v.now_ns`).
 
 /// How close to its target, in points, a value counts as arrived.
-const SPRUNG_EPS: f32 = 0.5
+priv const SPRUNG_EPS: f32 = 0.5
 
 /// A number moving to a target on a spring.
 @derive(Copy, Eq, Show)
@@ -93,7 +93,7 @@ priv fn Sprung.pose(s: Sprung, now: i64, spring: motion.Spring) -> motion.Pose {
 /// settled. A list whose rows also move for reasons that must not animate (a scroll, a search)
 /// gives the rows their transition only while it is active.
 @derive(Copy, Eq, Show)
-struct Glide { until: i64 = 0 }
+priv struct Glide { until: i64 = 0 }
 
 /// Starts the window at `now`, for as long as `spring` takes to settle.
 fn Glide.start(mut g: Glide, now: i64, spring: motion.Spring) {

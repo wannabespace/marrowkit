@@ -28,10 +28,10 @@ priv fn stopped(args: Vec<str>, s: Stop) -> u8 needs { std.sys.Stdio } {
 }
 
 /// The flags that take a value.
-const VALUED: Vec<str> = ["--in", "--dist", "--channel", "--identity", "--key", "--profile", "--keychain", "--build-number", "--notes", "--rollout", "--to", "--from", "--name", "--id", "--template", "--for", "--parts"]
+priv const VALUED: Vec<str> = ["--in", "--dist", "--channel", "--identity", "--key", "--profile", "--keychain", "--build-number", "--notes", "--rollout", "--to", "--from", "--name", "--id", "--template", "--for", "--parts"]
 
 /// The commands that make or sign something for one system, so the app has to be for that system.
-const FOR_ONE_SYSTEM: Vec<str> = ["build", "pack", "seal", "notarize", "package", "rollback"]
+priv const FOR_ONE_SYSTEM: Vec<str> = ["build", "pack", "seal", "notarize", "package", "rollback"]
 
 /// Stops when a flag that takes a value has none. What follows such a flag is its value, never
 /// another flag. Nothing after "--" is looked at.

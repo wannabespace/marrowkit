@@ -278,7 +278,7 @@ priv const MAC_DONE: str = "always() && {when} && (needs.mac.result == 'success'
 
 /// The workflow of an app that stands at path in its repository, "" at its top, else as "apps/notes/", for its systems. Its draft is in the
 /// repository marrow.json names, or with "" in the one it runs in: a run may write to its own alone, and would be refused elsewhere.
-fn workflow(path: str, systems: Vec<System>, releases: str) -> str {
+priv fn workflow(path: str, systems: Vec<System>, releases: str) -> str {
     let pin = ""
     for line in PIN.trim().split("\n") { pin.push("          $line\n") }
     let within = if path.is_empty() {

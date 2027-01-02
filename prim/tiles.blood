@@ -56,7 +56,7 @@ fn Zone.after(z: Zone) -> bool { z == Zone.Right || z == Zone.Bottom }
 
 /// How far in from each edge of a group an edge zone reaches, as a fraction of the group's width
 /// and height.
-const ZONE_RIM: f32 = 0.25
+priv const ZONE_RIM: f32 = 0.25
 
 /// The zone that the point `x`, `y` falls in, inside a group `w` by `h` (measured from its top
 /// left).
@@ -66,7 +66,7 @@ const ZONE_RIM: f32 = 0.25
 /// corner of the centre rectangle. In effect the nearest edge wins, with distances measured as
 /// fractions of the width and the height. A point exactly on a separating line belongs to the left
 /// or right zone.
-fn zone_in(x: f32, y: f32, w: f32, h: f32, rim: f32 = ZONE_RIM) -> Zone {
+priv fn zone_in(x: f32, y: f32, w: f32, h: f32, rim: f32 = ZONE_RIM) -> Zone {
     if w <= 0.0 || h <= 0.0 { return Zone.Centre }
     let (fx, fy) = (x / w, y / h)
     let (across, down) = (std.f32.min(fx, 1.0 - fx), std.f32.min(fy, 1.0 - fy))
@@ -77,7 +77,7 @@ fn zone_in(x: f32, y: f32, w: f32, h: f32, rim: f32 = ZONE_RIM) -> Zone {
 /// `zone_in` for a pointer that was already in zone `was` of the same group. The pointer stays in
 /// `was` until it is `cling` points past the boundary, so a shaky hand on a boundary does not
 /// flicker between two zones.
-fn zone_held(was: Zone, x: f32, y: f32, w: f32, h: f32, rim: f32, cling: f32) -> Zone {
+priv fn zone_held(was: Zone, x: f32, y: f32, w: f32, h: f32, rim: f32, cling: f32) -> Zone {
     let to = zone_in(x, y, w, h, rim)
     if to == was { return to }
     let (bx, by) = match was {

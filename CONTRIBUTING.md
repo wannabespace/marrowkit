@@ -141,7 +141,7 @@ Inside the kit, a function that passes on a string it was lent calls the compone
 A plain function generic over the message type, in the file of its family, taking the theme
 last among its values. It writes every state it has (rest, hover, pressed, focused, disabled)
 itself: a view that uses it writes no style. One that takes a body is `@inline`. It gets a row
-in the example's gallery (`examples/tasks/gallery.blood`), which puts it under the interaction
+in the example's gallery (`examples/tasks/gallery_tests.blood`), which puts it under the interaction
 model's test, a function in `site/desk/shown.blood`, whose frame is on its page of the documentation, and, when it keeps
 something in the app, what an app writes for it in `site/desk/used.blood`.
 

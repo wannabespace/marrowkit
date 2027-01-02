@@ -44,13 +44,13 @@ struct Toast {
 struct Left { toast: Toast, ms: u32 = 0, back: u64 = 0, dx: f32 = 0.0 }
 
 /// How long a toast that goes is still drawn, in ms.
-const TOAST_LEAVES: u32 = 400u32
+priv const TOAST_LEAVES: u32 = 400u32
 
 /// How far to the side a toast is dragged before letting go dismisses it, in points.
-const TOAST_SWIPE: f32 = 45.0
+priv const TOAST_SWIPE: f32 = 45.0
 
 /// Mark bit of `toast_mark`. The mark's stamp is the toast's id.
-const TOASTED: u32 = 134217728u32
+priv const TOASTED: u32 = 134217728u32
 
 /// The toasts of a window.
 @derive(Eq, Show)

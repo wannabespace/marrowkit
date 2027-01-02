@@ -8,7 +8,7 @@ priv const NSIS: str = "https://downloads.sourceforge.net/project/nsis/NSIS%203/
 priv const NSIS_SUM: str = "ba63dffc4410ee89193e1cb5a41989991bd77c61068da17e3156d136b7b0b3d8"
 
 /// A text as NSIS has it between quotes.
-fn nsis_text(s: str) -> str { s.replace("$$", "$$$$").replace("\"", "$$\\\"").replace("\n", " ") }
+priv fn nsis_text(s: str) -> str { s.replace("$$", "$$$$").replace("\"", "$$\\\"").replace("\n", " ") }
 
 /// A path with the slashes NSIS reads, which on Linux are Linux's.
 priv fn backslashes(path: str) -> str { if on_linux() { path.clone() } else { path.replace("/", "\\") } }
@@ -47,10 +47,10 @@ ${undo}      SetErrorLevel 2
 
 /// The files an installer is made with: `from` is the app's folder, `icon` an .ico or "", `out` the installer. `signer` signs
 /// the program that removes the app, which only NSIS has in its hands.
-struct Nsis { from: str, icon: str, out: str, signer: str }
+priv struct Nsis { from: str, icon: str, out: str, signer: str }
 
 /// The script NSIS makes the installer of.
-fn nsis_script(app: App, f: Facts, w: Nsis) -> str {
+priv fn nsis_script(app: App, f: Facts, w: Nsis) -> str {
     let (from, icon, out, signer) = (w.from.clone(), w.icon.clone(), w.out.clone(), w.signer.clone())
     let name = nsis_text(app.name)
     let id = nsis_text(app.id)

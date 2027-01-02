@@ -33,7 +33,7 @@ pub enum SidebarDid { Nothing, Took { key: str }, Aside { key: str }, Changed }
 
 /// The smallest width the page keeps beside a sidebar. If there is less room, the sidebar opens
 /// over the page instead.
-const BESIDE_LEAST: f32 = 320.0
+priv const BESIDE_LEAST: f32 = 320.0
 
 /// The default limits on a sidebar's width.
 const SIDE_ROOM: Room = Room { least: 180.0, most: 400.0, start: 240.0, folds: true }

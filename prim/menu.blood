@@ -69,7 +69,7 @@ struct Typeahead {
 }
 
 /// How long after a letter the next one still continues the same search (500 ms).
-const TYPEAHEAD_RESET: u64 = 500_000_000
+priv const TYPEAHEAD_RESET: u64 = 500_000_000
 
 /// Whether a search is in progress at `now` (ns, from `InputEvent.time_ns`). While it is, Space is
 /// one more letter and not a press.
@@ -153,12 +153,12 @@ priv enum Resting { Open, Go { x: f32, y: f32 } }
 ///
 /// It is also how long the pointer rests on a row it crosses on its way to a submenu before that
 /// row is highlighted after all.
-const SUB_REST: i64 = 100_000_000
+priv const SUB_REST: i64 = 100_000_000
 
 /// How long a press on the trigger must be held for its release to choose the row under it (200 ms).
-const HOLD_NS: u64 = 200_000_000
+priv const HOLD_NS: u64 = 200_000_000
 /// How far a press must travel for its release to choose the row under it, in points.
-const HOLD_PT: f32 = 4.0
+priv const HOLD_PT: f32 = 4.0
 
 /// What a menu's trigger, its rows and the root send. Pass each to `Menu.on`.
 @derive(Eq, Show)
@@ -421,14 +421,14 @@ priv fn Menu.waits(mut m: Menu, what: Resting) {
 }
 
 /// How far past the submenu's corners the safe triangle extends, in points.
-const WAY_PAST: f32 = 8.0
+priv const WAY_PAST: f32 = 8.0
 
 /// Whether the pointer is heading for the submenu (the "safe triangle").
 ///
 /// `from` is where the pointer left the submenu's row, `was` its previous position, `p` its
 /// position now, and `to` the submenu's box. True when `p` is inside the triangle from `from` to
 /// the near side of `to`, and no further from that side than `was`.
-fn toward(from: (f32, f32), was: (f32, f32), p: (f32, f32), to: ui.Rect) -> bool {
+priv fn toward(from: (f32, f32), was: (f32, f32), p: (f32, f32), to: ui.Rect) -> bool {
     let near = if to.x >= from.0 { to.x } else { to.x + to.w }
     let (whole, gone) = (near - from.0, p.0 - from.0)
     if whole == 0.0 || gone * whole < 0.0 || std.f32.abs(gone) > std.f32.abs(whole) { return false }
@@ -541,7 +541,7 @@ fn menu_rows<Msg: Rooted>(mut v: ui.View<Msg>, name: str, m: Menu, level: u64) {
 
 /// The text an event types: text input, or a letter key with no modifier but Shift. Space counts
 /// as a key, not as text.
-fn letters(e: ui.InputEvent) -> Option<str> {
+priv fn letters(e: ui.InputEvent) -> Option<str> {
     if e.kind is ui.InputKind.Text { text } { return .Some(text.clone()) }
     let plain_or_shift = e.mods == ui.Mods {} || e.mods == ui.Mods { shift: true }
     if e.kind is ui.InputKind.Key { key, .. } && key is ui.KeyIn.Char { ch } && plain_or_shift {
@@ -603,9 +603,9 @@ fn menu_row<Msg>(mut v: ui.View<Msg>, m: Menu, i: u64) {
 }
 
 /// Mark bit: a menu row (`menu_row`). The mark's stamp is the row's index.
-const ROW: u32 = 33554432u32
+priv const ROW: u32 = 33554432u32
 /// Mark bit: the menu row a key just highlighted, to scroll into view.
-const SOUGHT: u32 = 67108864u32
+priv const SOUGHT: u32 = 67108864u32
 
 /// The index of the menu row at a point, among the visible parts of the rows in the last frame.
 /// Where panels overlap, the innermost panel's row wins.
@@ -620,7 +620,7 @@ fn Root.row_at(r: Root, x: f32, y: f32, items: [Entry]) -> Option<u64> {
 }
 
 /// The box around the visible parts of `rows`.
-fn Root.rows_box(r: Root, rows: [u64]) -> Option<ui.Rect> {
+priv fn Root.rows_box(r: Root, rows: [u64]) -> Option<ui.Rect> {
     let out: Option<ui.Rect> = .None
     for (stamp, b) in r.rows {
         if rows.find_index(|i| i == stamp.to_u64()) is .None { continue }
