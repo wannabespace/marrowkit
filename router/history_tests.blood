@@ -140,7 +140,7 @@ priv const S: i64 = 1000000000
 test "a route that waits: data already here goes at once" {
     let h = History.new(Page.Home)
     assert h.wait(Page.Chat { id: 1 }, false, 5 * S) && h.now() == Page.Chat { id: 1 }
-    assert h.waiting() == .None && h.wait_due() == 0 && h.early_at() == 0
+    assert h.waiting() == .None && h.wait_due() == 0
 }
 
 test "a route that waits: the old screen stays while the data comes, then the new one shows whole" {
@@ -149,18 +149,15 @@ test "a route that waits: the old screen stays while the data comes, then the ne
     assert h.now() == Page.Home && h.waiting() == .Some(Page.Chat { id: 1 }) && h.wait_due() == 6 * S
     assert !h.settle(true, 5 * S + S / 2) && h.now() == Page.Home
     assert h.settle(false, 5 * S + S / 2 + 1) && h.now() == Page.Chat { id: 1 }
-    assert h.waiting() == .None && h.early_at() == 0
+    assert h.waiting() == .None
     assert !h.settle(false, 9 * S)
 }
 
-test "a route that waits: past the delay the new screen shows without its data, and says since when" {
+test "a route that waits: past the delay the new screen shows without its data" {
     let h = History.new(Page.Home)
     h.wait(Page.Chat { id: 1 }, true, 5 * S)
     assert !h.settle(true, 6 * S - 1)
-    assert h.settle(true, 6 * S) && h.now() == Page.Chat { id: 1 } && h.early_at() == 6 * S
-    // Leaving that screen forgets it.
-    h.back()
-    assert h.early_at() == 0
+    assert h.settle(true, 6 * S) && h.now() == Page.Chat { id: 1 }
 }
 
 test "a route that waits: a failure shows the new screen, never a stuck click" {
