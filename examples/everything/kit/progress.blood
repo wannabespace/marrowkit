@@ -31,8 +31,6 @@ pub fn progress<Msg>(mut v: ui.View<Msg>, key: str, name: str, share: f32, w: f3
 /// The options of `meter`: what a call may leave out, given by name at its end (`name: value`).
 /// Each is described at `meter`.
 pub struct MeterOpts {
-    /// What an empty one stands for.
-    least: f32 = 0.0
     /// What a full one stands for.
     most: f32 = 100.0
     /// What a screen reader hears of the value; "" for the number.
@@ -40,7 +38,7 @@ pub struct MeterOpts {
 }
 
 /// Draws how much there is of something that has a maximum, such as disk space or the share of a
-/// plan that is used. `value` lies between `least` and `most`. It looks like `progress`. A screen
+/// plan that is used. `value` lies between 0 and `most`. It looks like `progress`. A screen
 /// reader reads it as `words` ("12 of 20 GB used"); show the same words next to it, or in its
 /// `labelled`. For something that is in progress, use `progress`.
 pub fn meter<Msg>(
@@ -52,10 +50,10 @@ pub fn meter<Msg>(
     t: Theme,
     o: MeterOpts = MeterOpts {},
 ) {
-    let share = if o.most > o.least { std.f32.min(1.0, std.f32.max(0.0, (value - o.least) / (o.most - o.least))) } else { 0.0 }
+    let share = if o.most > 0.0 { std.f32.min(1.0, std.f32.max(0.0, value / o.most)) } else { 0.0 }
     v.row(key, ui.Box { w: .Fixed { pt: w }, h: .Fixed { pt: PROGRESS_H } }) { mut v =>
         v.describe(0u8, "$name, ${o.words}")
-        v.describe_range(value, o.least, o.most)
+        v.describe_range(value, 0.0, o.most)
         progress_bar(mut v, share, w, t)
     }
 }

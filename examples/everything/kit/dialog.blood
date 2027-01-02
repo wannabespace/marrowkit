@@ -147,8 +147,6 @@ pub struct DialogCloseOpts {
     value: u64 = 0
     /// How it looks.
     kind: ButtonKind = ButtonKind.Outline
-    /// How large it is.
-    size: ButtonSize = ButtonSize.Default
 }
 
 /// A button with the words `label` that closes the dialog or the popover `of`. `update` hears it as
@@ -158,7 +156,7 @@ pub struct DialogCloseOpts {
 /// `of`: The key of the dialog or popover it closes.
 pub fn dialog_close<Msg: prim.Rooted + std.Clone>(mut v: ui.View<Msg>, key: str, label: str, of: str, r: prim.Root, t: Theme, o: DialogCloseOpts = DialogCloseOpts {}) {
     let close: Msg = prim.held_msg(of, prim.PopupMsg.Close { why: .ClosePress, value: o.value }, prim.PopupKind.Dialog, ui.Id.none())
-    button_as(mut v, key, "", label, "", o.kind, o.size, ButtonState { dimmed: r.popup(of).busy }, .Some(close), t)
+    button_as(mut v, key, "", label, "", o.kind, .Default, ButtonState { dimmed: r.popup(of).busy }, .Some(close), t)
 }
 
 /// Declares the root's keys again above a modal layer the root lists, whose node is `panel`:

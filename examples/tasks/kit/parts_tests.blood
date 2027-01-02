@@ -22,7 +22,7 @@ impl ui.App<FoldMsg> for FoldApp {
             v.col("page", ui.Box { w: .Fixed { pt: s.w + SPACE_8 * 2.0 }, h: .Fill, gap: SPACE_4, pad: ui.Insets.all(SPACE_8) }) { mut v =>
                 breadcrumb(mut v, "path", s.crumbs, s.w, s.root, t) { i => FoldMsg.Go { i } }
                 if s.shows {
-                    accordion_of(mut v, "faq", ["One", "Two", "A question so long that no line of it could ever hold all of it"], s.root, t, start: s.start.clone(), many: s.many, firm: s.firm) { mut v, i =>
+                    accordion_of(mut v, "faq", ["One", "Two", "A question so long that no line of it could ever hold all of it"], s.root, t, start: s.start.clone(), many: s.many) { mut v, i =>
                         button(mut v, "in", "Inside $i", .Some(FoldMsg.Do), t, kind: .Outline)
                         collapsible_of(mut v, "deeper $i", "Deeper $i", s.root, t) { mut _v => }
                     }
@@ -48,7 +48,7 @@ impl ui.App<FoldMsg> for FoldApp {
                 if s.root.took("path") is .Some(at) { s.did.push("go $at") }
                 if s.root.changed<Vec<str>>("faq") is .Some(open) {
                     s.asked.push(std.text.join(open, ","))
-                    if s.no { s.root.refuse() }
+                    if s.no || (s.firm && open.is_empty()) { s.root.refuse() }
                 }
                 if s.root.changed<bool>("more") is .Some(on) && s.more is .Some(_) { s.more = .Some(on) }
             }
@@ -95,7 +95,7 @@ test "accordion: a line opens its part and shuts the one before, by a press, Ent
     assert testing.node(p.scene, one) is .Some(n) && n.flags & ui.EXPANDED == 0u8
     p.click(p.get(.Button, "Two").id)
     assert fold_parts(p) == "" && p.app.state.asked == ["One", "Two", ""]
-    // One that may not all close keeps its last.
+    // An app that refuses to have none open keeps the last.
     let q = fold_open(FoldApp { many: true, firm: true, start: ["One"] })
     q.click(q.get(.Button, "Two").id)
     q.click(q.get(.Button, "One").id)

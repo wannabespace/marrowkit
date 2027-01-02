@@ -37,10 +37,8 @@ const SIDE_PAD: f32 = SPACE_2
 /// What a `sidebar` may leave out.
 @derive(Copy)
 pub struct SidebarOpts {
-    /// Whether it is open, when the app keeps that. With none the root does, from `start`.
+    /// Whether it is open, when the app keeps that. With none the root does, and it shows at first.
     value: Option<bool> = .None
-    /// Whether it shows at first.
-    start: bool = true
     /// How wide it can be, and how wide it is at first.
     room: prim.Room = prim.SIDE_ROOM
 }
@@ -77,7 +75,7 @@ pub fn sidebar<Msg: prim.Rooted + std.Clone + std.Storable>(
     main: |mut ui.View<Msg>, f32| -> (),
 ) {
     let (under, id) = (v.scope_id(), v.scope_id().child(key))
-    let start = prim.side_val(o.room.start, o.start)
+    let start = prim.side_val(o.room.start, true)
     let given: Option<prim.Val> = if o.value is .Some(on) { .Some(prim.side_val(o.room.start, on)) } else { .None }
     let s = r.side_at(id, given ?? r.kept(id, key) ?? start.clone(), .Some(o.room))
     let narrow = s.narrow(w)

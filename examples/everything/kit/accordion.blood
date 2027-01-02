@@ -65,8 +65,6 @@ pub struct AccordionOpts {
     start: Vec<str> = []
     /// Several can be open at once.
     many: bool = false
-    /// The last open one cannot be shut.
-    firm: bool = false
     /// Off, it is dimmed and takes no input.
     live: bool = true
 }
@@ -76,7 +74,7 @@ pub struct AccordionOpts {
 @inline
 pub fn accordion<Msg: std.Storable>(mut v: ui.View<Msg>, key: str, r: prim.Root, o: AccordionOpts = AccordionOpts {}, body: |mut ui.View<Msg>| -> ()) {
     v.col(key, ui.Box { w: .Fill }) { mut v =>
-        let bits = (prim.Rules { many: o.many, firm: o.firm, live: o.live }).bits()
+        let bits = (prim.Rules { many: o.many, live: o.live }).bits()
         let _ = prim.holds<Msg, Vec<str>>(mut v, r, key, .Accordion, o.value, o.start, bits)
         body(mut v)
     }
@@ -137,7 +135,7 @@ priv fn fold_line<Msg: prim.Rooted + std.Clone + std.Storable>(mut v: ui.View<Ms
     }) { mut v =>
         // It turns to point down as the content opens.
         let turn = goes(mut v, "turn", if open { 1.0 } else { 0.0 }, ROOM)
-        icon(mut v, "chevron", if rtl { "chevron.left" } else { "chevron.right" }, t.muted, pt: 10.0, hover: .Some(t.ink), turn: if rtl { -turn } else { turn })
+        icon_turning(mut v, "chevron", if rtl { "chevron.left" } else { "chevron.right" }, t.muted, if rtl { -turn } else { turn }, IconOpts { pt: 10.0, hover: .Some(t.ink) })
         body(mut v)
     }
     prim.presses_to(mut v, w, live, to)

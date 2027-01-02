@@ -6,8 +6,7 @@ namespace app
 // another path in `mark_path`, or draw something else in `icon`.
 
 /// How an icon looks: the square box it stands in, in points; its size in that box, as a text's; its
-/// weight (0 regular to 3 bold); how far it is turned, in quarters clockwise (the kit's own marks
-/// alone); and its colour while the control it is in is under the pointer, when
+/// weight (0 regular to 3 bold); and its colour while the control it is in is under the pointer, when
 /// that is another one.
 @derive(Copy)
 pub struct IconOpts {
@@ -17,8 +16,6 @@ pub struct IconOpts {
     pt: f32 = 12.0
     /// How heavy its lines are, from 0 (regular) to 3 (bold).
     weight: u8 = 1
-    /// How far it is turned, in quarters clockwise. Only the kit's own marks turn.
-    turn: f32 = 0.0
     /// Its colour while the pointer is over the row it is in.
     hover: Option<ui.Color> = .None
 }
@@ -31,7 +28,10 @@ pub struct IconOpts {
 ///
 /// `symbol`: The icon's name: "folder", "trash".
 /// `color`: Its colour.
-pub fn icon<Msg>(mut v: ui.View<Msg>, key: str, symbol: str, color: ui.Color, o: IconOpts = IconOpts {}) {
+pub fn icon<Msg>(mut v: ui.View<Msg>, key: str, symbol: str, color: ui.Color, o: IconOpts = IconOpts {}) { icon_turning(mut v, key, symbol, color, 0.0, o) }
+
+/// An `icon` turned by `turn` quarters clockwise. Only the kit's own marks turn.
+fn icon_turning<Msg>(mut v: ui.View<Msg>, key: str, symbol: str, color: ui.Color, turn: f32, o: IconOpts) {
     let path = mark_path(symbol)
     if path.is_empty() {
         v.system_symbol_styled(key, symbol, o.box, o.pt, o.weight, .StyleInk, v.style(ui.Style { color: .Some(color), hover_color: o.hover, inherit_hover: true }))
@@ -41,21 +41,21 @@ pub fn icon<Msg>(mut v: ui.View<Msg>, key: str, symbol: str, color: ui.Color, o:
     if o.hover is .Some(lit) && lit != color {
         // A drawing takes no colour from the pointer, so there are two, and the pointer shows the other.
         v.stack(key, ui.Box { w: .Fixed { pt: o.box }, h: .Fixed { pt: o.box } }) { mut v =>
-            v.canvas_static_styled("rest", size, v.style(ui.Style { hover_opacity: .Some(0.0), inherit_hover: true })) { mut c => draw_mark(mut c, path, o, color) }
-            v.canvas_static_styled("lit", size, v.style(ui.Style { opacity: 0.0, hover_opacity: .Some(1.0), inherit_hover: true })) { mut c => draw_mark(mut c, path, o, lit) }
+            v.canvas_static_styled("rest", size, v.style(ui.Style { hover_opacity: .Some(0.0), inherit_hover: true })) { mut c => draw_mark(mut c, path, o, turn, color) }
+            v.canvas_static_styled("lit", size, v.style(ui.Style { opacity: 0.0, hover_opacity: .Some(1.0), inherit_hover: true })) { mut c => draw_mark(mut c, path, o, turn, lit) }
         }
-    } else { v.canvas_static(key, size) { mut c => draw_mark(mut c, path, o, color) } }
+    } else { v.canvas_static(key, size) { mut c => draw_mark(mut c, path, o, turn, color) } }
     v.decorative()
 }
 
 /// Draws the SVG path `d`, made for a square 24 wide, in the middle of the canvas with round lines about
 /// as thick as those of a text of `o.pt`. It reads what icon sets write once their paths are absolute:
 /// M, L, H, V, C and Z.
-priv fn draw_mark(mut c: ui.canvas.Ctx, d: str, o: IconOpts, ink: ui.Color) {
+priv fn draw_mark(mut c: ui.canvas.Ctx, d: str, o: IconOpts, turn: f32, ink: ui.Color) {
     let scale = o.pt * 1.25 / 24.0
     let off = (o.box - 24.0 * scale) / 2.0
     let st = ui.canvas.StrokeStyle { width: std.f32.max(1.1, o.pt * 0.1) * (0.85 + 0.15 * o.weight.to_f32()), ink, caps: ui.CAP_ROUND }
-    let round = o.turn * 1.5707963
+    let round = turn * 1.5707963
     let (sin, cos, mid) = (std.f32.sin(round), std.f32.cos(round), o.box / 2.0)
     let pt = ui.canvas.Pt { x: 0.0, y: 0.0 }
     let start = pt

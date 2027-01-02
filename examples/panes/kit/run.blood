@@ -18,6 +18,9 @@ namespace panes
 /// on every layout, and whether they have the system light or dark.
 pub bundle Desktop = { ui.WindowHost, hotkeys.Keyboard, chrome.Shell }
 
+/// How long the loop sleeps when nothing is due.
+priv const IDLE_MS: u64 = 60000
+
 /// What `run` can be told besides the app.
 pub struct RunOpts {
     /// The look while it is light (theme.blood).
@@ -32,8 +35,6 @@ pub struct RunOpts {
     fonts: Vec<(u8, str)> = []
     /// The component that has the keyboard when nothing else does, by its key.
     home: str = ""
-    /// How long the loop sleeps when nothing is due, in ms.
-    idle_ms: u64 = 60000
     /// Where the window's top left corner opens, in points. Left out, the system places it.
     x: Option<f32> = .None
     /// How far from the top of the screen the window opens.
@@ -267,7 +268,7 @@ fn run_beside<S: std.Storable, Msg: prim.Rooted + std.Clone + std.Storable, D: s
         }
         // The app's own work.
         let size = r.window(window) ?? ui.WindowInfo {}
-        let turn = Turn<Msg> { now, wait_ms: o.idle_ms, pasted: move pasted, handle: r.window_handle(window), w: size.w, h: size.h, fds: both.host.fds.clone(), light: both.host.light, dark: both.host.dark, scheme: both.host.scheme, own_bar: both.host.own_bar, still: both.host.root.still, bars: both.host.root.scrolls.always, system_menus: both.host.root.system_menus, context: move due }
+        let turn = Turn<Msg> { now, wait_ms: IDLE_MS, pasted: move pasted, handle: r.window_handle(window), w: size.w, h: size.h, fds: both.host.fds.clone(), light: both.host.light, dark: both.host.dark, scheme: both.host.scheme, own_bar: both.host.own_bar, still: both.host.root.still, bars: both.host.root.scrolls.always, system_menus: both.host.root.system_menus, context: move due }
         pasted = .None
         due = .None
         each(mut both.host.app, mut turn, mut both.more)

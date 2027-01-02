@@ -7,7 +7,7 @@ test "icon: each mark is lines inside its square, and a name with none is the sy
         "sidebar.left", "arrow.down.right.and.arrow.up.left"]
     for n in names {
         let c = ui.canvas.Ctx.new(ui.Rect.new(0.0, 0.0, 16.0, 16.0), 0u64)
-        draw_mark(mut c, mark_path(n), IconOpts {}, ui.Color.from_rgb(0x000000, 1.0))
+        draw_mark(mut c, mark_path(n), IconOpts {}, 0.0, ui.Color.from_rgb(0x000000, 1.0))
         assert c.len() > 0 && c.dropped() == 0
         for part in mark_path(n).replace("M", " ").replace("L", " ").replace("H", " ").replace("V", " ").replace("C", " ").replace("Z", " ").split(" ") {
             if part.is_empty() { continue }

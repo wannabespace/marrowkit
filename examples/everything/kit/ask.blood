@@ -178,8 +178,6 @@ pub fn ask_card<Msg: std.Clone + std.Storable>(
 pub struct AskOpts {
     /// The words of the row for an answer of one's own. With none there is no such row.
     other: str = "",
-    /// It fades in when it is first drawn.
-    fade: bool = false,
 }
 
 /// The questions `pages`, asked one at a time by a card at most `w` wide, which keeps the page and the
@@ -222,7 +220,7 @@ pub fn ask_card_of<Msg: prim.Rooted + std.Clone + std.Storable>(mut v: ui.View<M
             back,
             other: if o.other.is_empty() { .None } else { .Some(prim.Rooted.root<Msg>(prim.RootMsg.Ask { id, m: .Other, to: ui.Id.none() })) },
             other_label: o.other.clone(),
-        }, wide, t, o.fade) { page, n => prim.Rooted.root<Msg>(prim.RootMsg.Ask { id, m: .Pick { page, n }, to: ask_first(card, drawn, page + 1) }) }
+        }, wide, t) { page, n => prim.Rooted.root<Msg>(prim.RootMsg.Ask { id, m: .Pick { page, n }, to: ask_first(card, drawn, page + 1) }) }
     }
 }
 
