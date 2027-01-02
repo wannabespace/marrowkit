@@ -72,5 +72,5 @@ test "a window has the app's title bar, or its own, and is told so before it is 
     s.window(2, Window { title_bar: .Some(.Bare {}) })
     assert s.look(2) == Look { shown: false, top: 40.0 }
     settle(mut s.own.windows, [Shown { id: 1, handle: 1, w: 9.0, h: 9.0 }, Shown { id: 2, handle: 2, w: 9.0, h: 9.0 }], s.title_bar)
-    assert [bar_of(k.want) for k in s.own.windows] == [TitleBar.Bare { h: 40.0 }, .Hidden { h: 52.0, x: 20.0 }]
+    assert [bar_of(k.want) for k in s.own.windows] == [TitleBar.Bare { h: 40.0 }, .Hidden { h: 52.0 }]
 }

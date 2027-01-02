@@ -10,8 +10,8 @@ pub enum TitleBar {
     /// The system's bar, as on any window.
     Shown
     /// No bar, and the close, minimise and zoom buttons over what the app draws, in a strip `h` points high: a Mac's own three at
-    /// the left, the red one's middle `x` points in; Windows' at the right. Linux has none, so there the app draws them (`Look.buttons`).
-    Hidden { h: f32 = 40.0, x: f32 = 20.0 }
+    /// the left, the red one's middle `x` points in and `y` down (0: the strip's middle); Windows' at the right. Linux has none, so there the app draws them (`Look.buttons`).
+    Hidden { h: f32 = 40.0, x: f32 = 20.0, y: f32 = 0.0 }
     /// No bar and no buttons, in a strip `h` points high.
     Bare { h: f32 = 40.0 }
 }
@@ -105,7 +105,7 @@ priv fn first_look(bar: TitleBar) -> Look {
     let win = std.os.target() is .Windows
     match bar {
         .Shown => Look { top: if mac { 28.0 } else { 0.0 } }
-        .Hidden { h, x } => Look { shown: false, top: h, left: if mac { x + 60.0 } else { 0.0 }, right: if win { WIN_BUTTONS } else { 0.0 }, buttons: !mac && !win }
+        .Hidden { h, x, .. } => Look { shown: false, top: h, left: if mac { x + 60.0 } else { 0.0 }, right: if win { WIN_BUTTONS } else { 0.0 }, buttons: !mac && !win }
         .Bare { h } => Look { shown: false, top: h }
     }
 }
@@ -182,8 +182,10 @@ priv fn mac_windows(mut known: Vec<Known>, windows: [Shown]) -> bool needs { Des
         if fresh { known[i].handle = w.handle; known[i].done = .None; mac_opened(at, known[i]) }
         let want = known[i].want
         if known[i].done != .Some(want) { mac_look(at, want, known[i].done ?? Window {}); known[i].done = .Some(want) }
-        if !yes(at, "inLiveResize") { known[i].frame = .Some(mac_frame(at, known[i].frame)) }
-        let now = mac_state(at, bar_of(want))
+        let was = known[i].frame
+        if !yes(at, "inLiveResize") { known[i].frame = .Some(mac_frame(at, was)) }
+        // Whether it is zoomed is slow to ask, and the same while it stays where it is.
+        let now = mac_state(at, bar_of(want), if fresh || known[i].frame != was { .None } else { known[i].look })
         if known[i].look != .Some(now) {
             known[i].look = .Some(now)
             changed = true
@@ -193,11 +195,11 @@ priv fn mac_windows(mut known: Vec<Known>, windows: [Shown]) -> bool needs { Des
 }
 
 /// How a window is now.
-priv fn mac_state(at: u64, bar: TitleBar) -> Look needs { Desk } {
+priv fn mac_state(at: u64, bar: TitleBar, still: Option<Look> = .None) -> Look needs { Desk } {
     let full = in_full(at)
     let l = first_look(bar)
     l.key = yes(at, "isKeyWindow")
-    l.zoomed = !full && yes(at, "isZoomed")
+    l.zoomed = if still is .Some(s) { s.zoomed } else { !full && yes(at, "isZoomed") }
     l.full = full
     l.left = 0.0
     // `ui` draws under the system's bar too.
@@ -271,8 +273,8 @@ priv fn mac_look(at: u64, want: Window, was: Window) needs { Desk } {
         // Where macOS had them, so that they can go back there.
         if has(at, "nativeLightsWere") == 0 { give(at, "nativeLightsWere", place_of_lights(at)) }
         for k in 0..3 { tell(msg(at, "standardWindowButton:", k), "setHidden:", if bar_of(want) is .Bare { .. } { 1 } else { 0 }) }
-        if bar_of(want) is .Hidden { h, x } {
-            give(at, "nativeLights", rect_value(NsRect { x: x.to_f64(), y: h.to_f64() / 2.0, h: h.to_f64() }))
+        if bar_of(want) is .Hidden { h, x, y } {
+            give(at, "nativeLights", rect_value(NsRect { x: x.to_f64(), y: (if y == 0.0 { h / 2.0 } else { y }).to_f64(), h: h.to_f64() }))
             place_lights(at)
         } else {
             give(at, "nativeLights", has(at, "nativeLightsWere"))

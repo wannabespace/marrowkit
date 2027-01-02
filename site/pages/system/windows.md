@@ -48,7 +48,7 @@ There are three ways, for every window of the app. Open the components' window w
 | | What is seen at the top |
 |---|---|
 | `.Shown` | the system's bar, as in any app. It is so when you say nothing |
-| `.Hidden { h, x }` | your page up to the edge, with the three buttons over it: a Mac's own at the left, on Linux at the right |
+| `.Hidden { h, x, y }` | your page up to the edge, with the three buttons over it: a Mac's own at the left, on Linux at the right |
 | `.Bare { h }` | your page alone |
 
 Write another to `system.title_bar` at any time, and the window has it at once:

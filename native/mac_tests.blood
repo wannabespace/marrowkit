@@ -44,6 +44,10 @@ test "a window is what was said of it, and its buttons stay where they were put"
             assert !yes(msg(w, "standardWindowButton:", 0), "isHidden")
             let at = mac_frame(w, .None)
             assert at == Frame { x: .Some(100.0), y: .Some(200.0), w: 700.0, h: 500.0 }
+            // On a line of the app's own, not the strip's middle.
+            mac_look(w, Window { title_bar: .Some(.Hidden { h: 52.0, x: 30.0, y: 30.0 }) }, want)
+            let low = rect_of(msg(w, "standardWindowButton:", 0), "frame")
+            assert std.f64.abs(low.x + low.w / 2.0 - 30.0) < 1.0 && std.f64.abs(52.0 - low.y - low.h / 2.0 - 30.0) < 1.0
             mac_look(w, Window {}, want)
             assert msg(w, "level") == 0 && !yes(w, "isDocumentEdited") && has(w, "nativeLights") == 0
             // The system's bar lies over the page, and says how high it is.
