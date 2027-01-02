@@ -6,7 +6,7 @@ order: 11
 step: yes
 ---
 
-You build the app, and MarrowKit Release does the rest. It never runs your code.
+You build the app, and MarrowKit Release does the rest. It never runs your code. It is free to begin: [prices](https://release.marrowkit.com/pricing).
 
 {{way}}
 
