@@ -48,12 +48,18 @@ export function Side({ path }: { path: string }) {
   return <nav className="side" aria-label="Pages" ref={nav}><Pages path={path} /></nav>
 }
 
+/** The service's own pages: what it costs and what one agrees to are said there alone. */
+const RELEASE = "https://release.marrowkit.com"
+
 export function Foot({ path }: { path: string }) {
   return (
     <Footer>
       <span>MarrowKit {site.version}, on Blood {site.blood}.</span>
       <span>Page views are counted without cookies.</span>
       <span className="grow" />
+      <a href={RELEASE + "/pricing"}>Prices</a>
+      <a href={RELEASE + "/terms"}>Terms</a>
+      <a href={RELEASE + "/privacy"}>Privacy</a>
       <Link to={"/statistics" as string}>What marrow counts</Link>
       <a href={at("/llms.txt")}>llms.txt</a>
       {path !== "/404" && <a href={at(path === "/" ? "/index" : path) + ".md"}>This page as Markdown</a>}
